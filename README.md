@@ -9,6 +9,14 @@
 
 ---
 
+## 🌐 Live Working Website
+
+- **Live Web Application:** [https://decisense-ai.streamlit.app/](https://decisense-ai.streamlit.app/)
+
+![DeciSense AI Live Dashboard Screenshot](outputs/live_website_screenshot.png)
+
+---
+
 ## 🏛️ System Architecture
 
 DeciSense AI moves beyond sparse, static decibel boards (which report only time-averaged $L_{\text{eq}}$) by combining **edge audio classification** with **hyper-local GIS spatial interpolation** to quantify acute sleep-disruption risks in growing urban transport corridors:
@@ -126,7 +134,7 @@ python -m streamlit run app.py
 ```
 *(Or double-click `run_app.bat` to launch with one click on Windows).*
 
-The web interface will open automatically at **`http://localhost:8501`**.
+The hosted web application is live at **[https://decisense-ai.streamlit.app/](https://decisense-ai.streamlit.app/)**, and local execution opens automatically at **`http://localhost:8501`**.
 
 ---
 
