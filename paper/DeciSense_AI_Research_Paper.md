@@ -1,9 +1,9 @@
 # DeciSense AI: A Crowdsourced Acoustic Event Classification and Geospatial Sleep-Disruption Mapping Framework for Urban Corridors
 
-**Rohit Khanna B.K$^{1,*}$, Saipalaniappan T$^{1}$, Shree Mathi R S$^{1}$, Rajeshwari V$^{1}$, Savitha Sri C S$^{1}$, Riyan M$^{1}$, Sai Kumar R$^{1}$, Sakthisri S$^{1}$, Santhiya M$^{1}$, Tharania S$^{1}$, and Dr. Sarathy Raja$^{2}$**  
+**Rohit Khanna B.K$^{1,*}$, Saipalaniappan T$^{1}$, Shree Mathi R S$^{1}$, Rajeshwari V$^{1}$, Savitha Sri C S$^{1}$, and Dr. Sarathy Raja$^{2}$**  
 $^1$Department of Artificial Intelligence and Data Science, Rajalakshmi Institute of Technology, Chennai, Tamil Nadu, India  
 $^2$Department of Humanities and Science, Rajalakshmi Institute of Technology, Chennai, Tamil Nadu, India  
-*Corresponding author: Rohit Khanna B.K (`rohitkhanna2008@users.noreply.github.com`)*
+*Corresponding author: Rohit Khanna B.K (`bkrohitkhanna@gmail.com`)*
 
 ---
 
