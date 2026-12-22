@@ -1,0 +1,30 @@
+{
+  "name": "decisense-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:singlefile": "tsc -b && vite build --mode singlefile",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.95.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-leaflet": "^5.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/leaflet": "^1.9.23",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.8.2",
+    "vite": "^8.4.5",
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

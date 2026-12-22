@@ -1,0 +1,142 @@
+[
+  {
+    "id": "vehicular_honking",
+    "filename": "vehicular_honking.wav",
+    "channels": 1,
+    "bits_per_sample": 16,
+    "sample_rate": 16000,
+    "num_frames": 80000,
+    "duration_sec": 5.0,
+    "L_eq_db": 74.3,
+    "L_max_db": 82.9,
+    "crest_factor_db": 8.6,
+    "predicted_class": "vehicular_honking",
+    "confidence": 0.999,
+    "probabilities": {
+      "vehicular_honking": 0.999,
+      "continuous_traffic": 0.0,
+      "construction_piling": 0.0,
+      "pa_loudspeaker": 0.0,
+      "ambient_baseline": 0.0
+    },
+    "features": {
+      "spectral_centroid": 1342.2106,
+      "low_ratio": 0.0527,
+      "horn_ratio": 0.882,
+      "zcr": 0.0393,
+      "rolloff": 2459.6
+    }
+  },
+  {
+    "id": "continuous_traffic",
+    "filename": "continuous_traffic.wav",
+    "channels": 1,
+    "bits_per_sample": 16,
+    "sample_rate": 16000,
+    "num_frames": 80000,
+    "duration_sec": 5.0,
+    "L_eq_db": 56.3,
+    "L_max_db": 58.7,
+    "crest_factor_db": 2.4,
+    "predicted_class": "continuous_traffic",
+    "confidence": 0.999,
+    "probabilities": {
+      "vehicular_honking": 0.0,
+      "continuous_traffic": 0.999,
+      "construction_piling": 0.0,
+      "pa_loudspeaker": 0.0,
+      "ambient_baseline": 0.0
+    },
+    "features": {
+      "spectral_centroid": 131.3811,
+      "low_ratio": 0.9947,
+      "horn_ratio": 0.0022,
+      "zcr": 0.0119,
+      "rolloff": 209.6
+    }
+  },
+  {
+    "id": "construction_piling",
+    "filename": "construction_piling.wav",
+    "channels": 1,
+    "bits_per_sample": 16,
+    "sample_rate": 16000,
+    "num_frames": 80000,
+    "duration_sec": 5.0,
+    "L_eq_db": 53.5,
+    "L_max_db": 64.4,
+    "crest_factor_db": 10.9,
+    "predicted_class": "construction_piling",
+    "confidence": 1.0,
+    "probabilities": {
+      "vehicular_honking": 0.0,
+      "continuous_traffic": 0.0,
+      "construction_piling": 1.0,
+      "pa_loudspeaker": 0.0,
+      "ambient_baseline": 0.0
+    },
+    "features": {
+      "spectral_centroid": 217.8544,
+      "low_ratio": 0.8818,
+      "horn_ratio": 0.073,
+      "zcr": 0.0079,
+      "rolloff": 265.0
+    }
+  },
+  {
+    "id": "pa_loudspeaker",
+    "filename": "pa_loudspeaker.wav",
+    "channels": 1,
+    "bits_per_sample": 16,
+    "sample_rate": 16000,
+    "num_frames": 80000,
+    "duration_sec": 5.0,
+    "L_eq_db": 82.5,
+    "L_max_db": 84.1,
+    "crest_factor_db": 1.6,
+    "predicted_class": "pa_loudspeaker",
+    "confidence": 0.999,
+    "probabilities": {
+      "vehicular_honking": 0.0,
+      "continuous_traffic": 0.0,
+      "construction_piling": 0.0,
+      "pa_loudspeaker": 0.999,
+      "ambient_baseline": 0.0
+    },
+    "features": {
+      "spectral_centroid": 1489.4984,
+      "low_ratio": 0.0699,
+      "horn_ratio": 0.8424,
+      "zcr": 0.1125,
+      "rolloff": 2660.0
+    }
+  },
+  {
+    "id": "ambient_baseline",
+    "filename": "ambient_baseline.wav",
+    "channels": 1,
+    "bits_per_sample": 16,
+    "sample_rate": 16000,
+    "num_frames": 80000,
+    "duration_sec": 5.0,
+    "L_eq_db": 35.3,
+    "L_max_db": 35.3,
+    "crest_factor_db": 0.0,
+    "predicted_class": "ambient_baseline",
+    "confidence": 1.0,
+    "probabilities": {
+      "vehicular_honking": 0.0,
+      "continuous_traffic": 0.0,
+      "construction_piling": 0.0,
+      "pa_loudspeaker": 0.0,
+      "ambient_baseline": 1.0
+    },
+    "features": {
+      "spectral_centroid": 3465.494,
+      "low_ratio": 0.1692,
+      "horn_ratio": 0.3357,
+      "zcr": 0.016,
+      "rolloff": 6604.8
+    }
+  }
+]
