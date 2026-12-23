@@ -45,6 +45,14 @@ W is 1.3 from 22:00 inclusive to 06:00 exclusive and 1 otherwise. At a 55 dB lim
 
 Python loads the generated logs, applies zone/time limits and computes the index. The geospatial engine uses nearest-neighbor inverse-distance weighting to estimate street values. Streamlit presents the map and audio diagnostics. The React app reads bundled CSV and GeoJSON and provides its own browser-side calculations. The Python field logger validates recordings, computes calibrated levels and stores separate field logs.
 
+## Ask DeciSense AI
+
+Open **Ask DeciSense AI** on the Streamlit dashboard. The local guide answers common questions about the current synthetic metrics, map, index, benchmarks and privacy without an API key.
+
+For generated responses, add `OPENAI_API_KEY = "YOUR_KEY"` to Streamlit Secrets or set the same server environment variable locally. Keep the key out of Git. Enable **OpenAI responses** in the panel before sending a question. The server sends the question, recent chat messages and aggregate synthetic dashboard values to OpenAI using the [Responses API](https://developers.openai.com/api/docs/guides/text). Audio, IP lookup results and recording coordinates are not included. Avoid entering personal information. API usage may incur charges. Responses use `store=False`, which does not guarantee zero retention by the provider.
+
+The app limits AI attempts to 10 per Streamlit session and falls back to the local guide on errors. Set project spending limits and access controls before making the app public, since sessions can be restarted. Chat history is held in the Streamlit session and can be cleared in the panel.
+
 ## Import a field recording
 
 1. Obtain recording consent and run the field logger on a trusted server.
