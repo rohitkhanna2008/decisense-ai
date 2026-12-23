@@ -68,3 +68,23 @@ npm run build
 ```
 
 Regenerate the analytical figure with `py scripts/plot_analytical.py`. Dataset generation with `py src/generate_synthetic_data.py` overwrites bundled synthetic files, so run it only when intentionally regenerating them.
+
+## Geographic data sources
+
+The bundled `data/apilayer_countries.json` matches
+[APILayer geolocationapi countries.json](https://github.com/apilayer/geolocationapi/blob/master/data/countries.json).
+The verified Git blob is `05ec5fb6598f13d564aedb0fb7646d5707688f8c` with 249 entries.
+Country bounding boxes are coarse rectangles and do not establish whether a
+point lies within a country or a street. The bundled table is a snapshot.
+
+The dashboard can optionally query
+[APILayer IPAPI](https://docs.apilayer.com/ipapi/docs/api-documentation).
+Set `APILAYER_IPAPI_KEY` in the server environment or Streamlit Community Cloud
+secrets before using the public-IP lookup button. Keep the key out of Git.
+The entered IP is sent to IPAPI only when the button is pressed. IP-derived
+coordinates are approximate and cannot validate a recording's GPS location.
+Without a key, the dashboard shows the selected local country profile only.
+The archived [freegeoip repository](https://github.com/apilayer/freegeoip)
+documents the deprecation of the hosted legacy service. A separately hosted
+legacy endpoint remains available to callers that explicitly configure
+`DECISENSE_FREEGEOIP_URL` and enable network access.
