@@ -48,9 +48,25 @@ SLIDES = [
         "Collect consented, calibrated field recordings with time and location.",
         "Evaluate classification across recording sessions and seasons.",
         "Study sleep outcomes before interpreting the index as a health measure."]),
+    ("GEOGRAPHIC CONTEXT", "IPstack provides optional context", [
+        "APILayer IPstack estimates location from a user-entered public IP.",
+        "The live lookup succeeded on a public DNS test address.",
+        "IP locations are approximate and cannot verify a recording location.",
+        "Country profiles use a bundled snapshot. The lookup is optional."]),
+    ("DASHBOARD ASSISTANT", "Ask about the current dashboard", [
+        "The local guide explains metrics, the index, benchmarks and privacy.",
+        "Optional DeepSeek responses use the synthetic dashboard summary.",
+        "Questions and recent chat are sent to DeepSeek only when enabled.",
+        "The live API returned HTTP 402 for insufficient balance. Local guide remains available."]),
+    ("SOFTWARE VERIFICATION", "100 full test runs passed", [
+        "100 runs each passed 36 tests, for 3,600 test executions.",
+        "No test failures were observed across the 100 runs.",
+        "External AI responses were mocked during automated testing.",
+        "These runs verify software behavior. Field accuracy remains untested."]),
     ("DEMONSTRATION", "Explore the synthetic corridor", [
         "Open the map and select a segment to inspect Leq, Lmax and its limit.",
         "Compare the index examples and inspect the model limitations.",
+        "Open Ask DeciSense AI to demonstrate the local guide.",
         "Dashboard: https://decisense-ai.streamlit.app/",
         "Field logger: run locally as described in README.md."]),
 ]
