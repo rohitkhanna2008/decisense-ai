@@ -210,7 +210,7 @@ def compute_sleep_disruption_index(leq, lmax, zone="residential", timestamp_hour
     w_time = 1.3 if is_night else 1.0
 
     raw_score = w_time * (e_base + p_impulse)
-    final_score = int(min(100, round(raw_score)))
+    final_score = round(min(100.0, raw_score), 1)
 
     is_violation = (leq > l_limit)
     delta_db = round(leq - l_limit, 1)
@@ -222,7 +222,7 @@ def compute_sleep_disruption_index(leq, lmax, zone="residential", timestamp_hour
         category = "Moderate (Sleep Fragmentation)"
         color = "#ffd600"  # Amber
     else:
-        category = "Low / Undisturbed Sleep"
+        category = "Low index"
         color = "#00e676"  # Green
 
     return {

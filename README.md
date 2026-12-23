@@ -1,149 +1,70 @@
-# 🔇 DeciSense AI: Hyper-Local Acoustic Pollution & Sleep-Disruption Mapper
+# DeciSense AI
 
-**Academic Context:** Innovation Project 1 (Second Semester, B.Tech AI & Data Science)  
-**Hackathon / Milestone:** FRESHATHON 3.0 (Rajalakshmi Institute of Technology — RIT Chennai)  
-**Study Corridor:** Poonamallee – Kuthambakkam – Porur Highway Corridor (around RIT Campus)  
-**UN Sustainable Development Goals (SDGs):**
-- **SDG 11 (Target 11.6):** *Sustainable Cities and Communities* — Substantially reduce the adverse per-capita environmental and acoustic impact of urban growth.
-- **SDG 3 (Target 3.9):** *Good Health and Well-Being* — Substantially reduce the number of illnesses from hazardous noise exposure, nocturnal sleep fragmentation, and cardiovascular stress.
+Short noise bursts can be missed by average sound levels. DeciSense maps estimated noise exceedances and a proposed Sleep-Disruption Index along the Chennai NH-48 study corridor so residents can flag locations and TNPCB and GCC can prioritize surveys.
 
----
+## Run locally
 
-## 🌐 Live Working Website
+Use Python 3.10+ and install the dependencies in a virtual environment.
 
-- **Live Web Application:** [https://decisense-ai.streamlit.app/](https://decisense-ai.streamlit.app/)
-
-![DeciSense AI Live Dashboard Screenshot](outputs/live_website_screenshot.png)
-
----
-
-## 🏛️ System Architecture
-
-DeciSense AI moves beyond sparse, static decibel boards (which report only time-averaged $L_{\text{eq}}$) by combining **edge audio classification** with **hyper-local GIS spatial interpolation** to quantify acute sleep-disruption risks in growing urban transport corridors:
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                            DECISENSE AI ARCHITECTURE                        │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                      │
-  1. AUDIO SENSING & EXTRACTION       ▼ (Module 1: src/audio_classifier.py)
-  ├── 5-second 16 kHz Mono WAV Ingestion
-  ├── IEC 61672-1 Digital A-Weighting Filter
-  ├── Continuous Energy (L_eq) & Peak Impulse (L_max) with Smartphone Calibration
-  ├── Log-Mel Spectrogram & Acoustic Feature Extraction
-  └── Hybrid Urban Classifier (YAMNet embeddings + Fallback Acoustic Signatures)
-                                      │
-  2. SPATIAL ML & AUDIT ENGINE        ▼ (Module 2: src/geospatial_engine.py)
-  ├── Statutory CPCB 2000 Compliance Benchmarking
-  ├── Normalized Sleep-Disruption Index Formula: W_time * (E_base + P_impulse)
-  ├── 100-meter CPCB Silence Zone Buffer Generation (UTM Zone 44N EPSG:32644)
-  └── k-Nearest Neighbor Inverse Distance Weighting (IDW) Street Interpolation
-                                      │
-  3. INTERACTIVE PRESENTATION         ▼ (Module 3: app.py)
-  ├── Pure-White Academic / Civic Dashboard Interface
-  ├── Interactive Folium Heatmap with Color-Coded Segments & POI Rings
-  ├── Noise Source Breakdown & Statutory Deviation Charts
-  └── Live Audio Diagnostics Center with Waveform Spectrogram Visualizer
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
----
+Open the field logger in a separate terminal with
 
-## 📁 Repository & Directory Layout
-
-```text
-decisense-ai/
-├── requirements.txt                  # Complete list of Python libraries
-├── run_app.bat                       # 1-Click Windows execution launcher
-├── app.py                            # Module 3: Pure-white Streamlit + Folium dashboard
-├── index.html                        # Standalone zero-setup browser demo
-├── README.md                         # Technical documentation & usage instructions
-│
-├── data/
-│   ├── chennai_audio_logs.csv        # 150 geotagged corridor logs (lat: 13.025-13.065, lon: 80.005-80.055)
-│   ├── decisense_scored_streets.geojson # IDW-interpolated street network with sleep scores
-│   ├── silence_zones.geojson         # 100m statutory buffer polygons around hospitals/colleges
-│   └── sample_wavs/                  # 5 benchmark 16 kHz WAV audio files
-│       ├── vehicular_honking.wav
-│       ├── continuous_traffic.wav
-│       ├── construction_piling.wav
-│       ├── pa_loudspeaker.wav
-│       └── ambient_baseline.wav
-│
-└── src/
-    ├── generate_synthetic_data.py    # Generates 150 geotagged records & 5 sample WAVs
-    ├── audio_classifier.py           # Module 1: Leq/Lmax, Mel-Spectrogram, and YAMNet classifier
-    └── geospatial_engine.py          # Module 2: CPCB audit, Sleep Index, 100m buffers, and IDW
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run src/data_pipeline/field_capture_ui.py --server.port 8502
 ```
 
----
+The React map is also available from `web` with Node.js 24 and npm.
 
-## 🧮 Mathematical Formulations
-
-### 1. Equivalent Continuous Decibel Level ($L_{\text{eq}}$)
-$$L_{\text{eq}} = 20 \cdot \log_{10} \left( \sqrt{\frac{1}{N} \sum_{n=1}^{N} x_A[n]^2} \right) + \text{offset}_{\text{dB}}$$
-Where $x_A[n]$ represents audio samples filtered by an IEC 61672-1 digital A-weighting IIR filter, and $\text{offset}_{\text{dB}}$ is calibrated against a Class 1 Sound Level Meter.
-
-### 2. Peak Impulse Level ($L_{\text{max}}$) & Crest Factor ($\Delta L$)
-$$L_{\text{max}} = \max_{\text{100ms frames}} \left[ 20 \cdot \log_{10}\left(\sqrt{\frac{1}{M} \sum_{m \in \text{frame}} x_A[m]^2}\right) \right] + \text{offset}_{\text{dB}}$$
-$$\Delta L = L_{\text{max}} - L_{\text{eq}}$$
-
-### 3. Sleep-Disruption Risk Score ($0 \le \text{Score} \le 100$)
-$$\text{Score} = \min\left(100, \, W_{\text{time}} \cdot (E_{\text{base}} + P_{\text{impulse}})\right)$$
-* **Base Excess ($E_{\text{base}}$):** $\max(0, L_{\text{eq}} - L_{\text{limit}}) \times 2.0$
-* **Impulse Awakening Penalty ($P_{\text{impulse}}$):** $\max(0, \Delta L - 10.0) \times 1.5$
-* **Nocturnal Weight ($W_{\text{time}}$):** $1.3\times$ between 22:00 and 06:00, $1.0\times$ during daytime (06:00–22:00).
-* **Statutory Threshold ($L_{\text{limit}}$):** CPCB night limits ($40\text{ dB}$ for silence zones, $45\text{ dB}$ for residential areas, $55\text{ dB}$ for commercial corridors).
-
----
-
-## ⚖️ Statutory Regulatory Limits (CPCB Noise Rules, 2000)
-
-| Zone Category | Day Limit (06:00–22:00) | Night Limit (22:00–06:00) | WHO Bedroom Sleep Benchmark |
-| :--- | :---: | :---: | :---: |
-| **Silence Zone** (Within 100m of Hospitals/Colleges) | **50 dB(A)** | **40 dB(A)** | $< 30–40\text{ dB(A)}$ |
-| **Residential Zone** | **55 dB(A)** | **45 dB(A)** | $< 30–40\text{ dB(A)}$ |
-| **Commercial Corridor** | **65 dB(A)** | **55 dB(A)** | N/A |
-| **Industrial Zone** | **75 dB(A)** | **70 dB(A)** | N/A |
-
----
-
-## 🚀 Execution & Setup Guide
-
-### 1. Environment Installation
-From the project root:
-```bash
-cd "C:\Users\Rohit Khanna\.gemini\antigravity\scratch\decisense-ai"
-pip install -r requirements.txt
+```powershell
+npm install
+npm run dev
 ```
 
-### 2. Generate Synthetic Dataset & Benchmark WAVs
-Generates `data/chennai_audio_logs.csv` (150 geotagged records) and 5 sample WAV files in `data/sample_wavs/`:
-```bash
-python src/generate_synthetic_data.py
+Run those npm commands inside `web`. The React app uses bundled data and does not run the Python classifier. Its audio check parses WAV metadata and shows a selected synthetic benchmark profile for uploads. It does not classify the uploaded recording.
+
+## Data and results
+
+The bundled corridor CSV contains 150 **synthetic** logs and the five benchmark WAVs are generated examples. The street map contains interpolated estimates from synthetic inputs. There is no live sensor feed or verified field campaign.
+
+The reported five-fold evaluation on 150 synthetic clips has 96.0% accuracy and 0.901 macro F1. PA loudspeaker is weak at F1 0.625 and recall 0.455. These results do not establish performance on real recordings. The saved report is in `outputs/model_evaluation_report.json`.
+
+In Streamlit, the default all-hours view counts 117 of 150 synthetic logs with Leq above the applicable zone and time limit. Its index card averages per-log scores. Earlier integer rounding and truncation produced 31/100; scores now retain one decimal and the card labels the mean as a low index. The updated all-hours mean is 31.4/100. Filters change the count and mean. The React map defaults to night and counts visible interpolated street segments, a different denominator.
+
+## Index
+
+`S = min(100, W * (2 * max(0, Leq - limit) + 1.5 * max(0, Lmax - Leq - 10)))`
+
+W is 1.3 from 22:00 inclusive to 06:00 exclusive and 1 otherwise. At a 55 dB limit, 62.0 dB with no impulse gives 18.2. At 62.56 dB with no impulse it gives 19.7. With Lmax 88.0 dB the crest is 25.44 dB and the index rounds to 49.8. An exact 25.4 dB crest at Leq 62.56 gives 49.7 to one decimal. The analytical figure is illustrative.
+
+## Architecture
+
+Python loads the generated logs, applies zone/time limits and computes the index. The geospatial engine uses nearest-neighbor inverse-distance weighting to estimate street values. Streamlit presents the map and audio diagnostics. The React app reads bundled CSV and GeoJSON and provides its own browser-side calculations. The Python field logger validates recordings, computes calibrated levels and stores separate field logs.
+
+## Import a field recording
+
+1. Obtain recording consent and run the field logger on a trusted server.
+2. In Device SLM Calibration, enter the device name, reference meter reading and raw dBFS reading, then save the calibration.
+3. Select the device, enter the actual coordinates and local recording date/time, choose the zone and observed source, and upload or record audio.
+4. Process the sample and inspect the Monitored Logs tab. Valid standardized clips and metadata are saved under `data/field/`, separately from synthetic data. Field logs are not automatically added to the map.
+
+Streamlit uploads and processing occur on the server and valid clips are retained there. Restrict access and manage retention yourself. React browser inspection stays local. On-device DSP and automatic deletion of raw audio are planned.
+
+## Limitations
+
+The index is a heuristic, not a validated measure of awakenings or a clinical prediction. Interpolated exceedances are estimates, not enforcement findings. Phone calibration, location and zone assignment require verification. Real-world validation, grouped evaluation by recording session and sleep outcomes remain future work. The paper and presentation were refreshed to identify synthetic evidence. Some architecture diagrams describe planned components. Use this README and [the demo guide](docs/demo.md) for current implementation details.
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+cd web
+node --experimental-strip-types --test tests-sleep-index.mjs
+npm run build
 ```
 
-### 3. Generate Geospatial Heatmap & 100m Silence Buffers
-Computes IDW street network interpolation and produces `data/decisense_scored_streets.geojson` and `data/silence_zones.geojson`:
-```bash
-python src/geospatial_engine.py
-```
-
-### 4. Launch the Streamlit Web Application
-```bash
-python -m streamlit run app.py
-```
-*(Or double-click `run_app.bat` to launch with one click on Windows).*
-
-The hosted web application is live at **[https://decisense-ai.streamlit.app/](https://decisense-ai.streamlit.app/)**, and local execution opens automatically at **`http://localhost:8501`**.
-
----
-
-## 👥 Team & FRESHATHON 3.0 Module Ownership
-
-| Role | Team Member | Assigned Module & Key Deliverables | Script / Module |
-| :--- | :--- | :--- | :--- |
-| **Member 1 (Lead)** | **Rohit Khanna B.K** | System Architecture, DSP Calibration & ML Audio Classification — IEC 61672-1 A-weighting filter, 125 ms fast detector, 5-class acoustic classifier (96.0% accuracy, 0.901 macro F1), and Streamlit Cloud deployment. | `src/audio_classifier.py`, `src/evaluate_model.py`, `src/run_full_pipeline.py` |
-| **Member 2** | **Saipalaniappan T** | Acoustic Data Engineering & Field Telemetry — Poonamallee–Kuthambakkam–Porur corridor audio collection, 16 kHz standardization, and dataset validation (`data/chennai_audio_logs.csv`). | `src/data_pipeline/`, `src/generate_synthetic_data.py` |
-| **Member 3** | **Shree Mathi R S** | Geospatial Analytics, CPCB Compliance & Risk Scoring — UTM Zone 44N (`EPSG:32644`) street mapping, 100 m statutory Silence Zone buffers, k-NN IDW interpolation (< 2.8 s), and Sleep-Disruption Index (0–100). | `src/geospatial_engine.py`, `data/decisense_scored_streets.geojson` |
-| **Member 4** | **Rajeshwari.V** | Frontend UI/UX & Interactive Visualization — Built the mobile-responsive Streamlit + Folium web dashboard (`app.py`), live browser audio capture interface, and real-time spectrogram/risk views. | `app.py`, `src/data_pipeline/field_capture_ui.py` |
-| **Member 5** | **Savitha Sri C S** | Presentation Lead & Documentation — Designed the FRESHATHON 3.0 pitch deck, visual storytelling, and CPCB compliance presentation summaries. | `README.md`, `outputs/`, Pitch Deck |
+Regenerate the analytical figure with `py scripts/plot_analytical.py`. Dataset generation with `py src/generate_synthetic_data.py` overwrites bundled synthetic files, so run it only when intentionally regenerating them.

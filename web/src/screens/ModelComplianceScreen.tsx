@@ -123,7 +123,7 @@ const PAPER_SCENARIOS = [
     zone: 'commercial' as const,
     hour: 23,
     leq: 62.56,
-    lmax: 87.96,
+    lmax: 88.0,
     paperScore: 49.8,
   },
   {
@@ -678,7 +678,7 @@ export function ModelComplianceScreen() {
             acoustic energy) lifts 8-hour <strong>Leq</strong> by only{' '}
             <strong className="tabular-nums">+0.56 dB(A)</strong> (to{' '}
             <span className="tabular-nums">62.56 dB(A)</span>), while crest factor jumps to{' '}
-            <span className="tabular-nums">25.4 dB</span> and Sleep Score <strong>S</strong> surges
+            <span className="tabular-nums">25.44 dB</span> and Sleep Score <strong>S</strong> surges
             from <span className="tabular-nums font-bold">19.7</span> (Low) to{' '}
             <span className="tabular-nums font-bold">49.8</span> (Moderate,{' '}
             <span className="tabular-nums">+30.1 pts</span>).
@@ -709,7 +709,7 @@ export function ModelComplianceScreen() {
                     <td className="px-3 py-2 tabular-nums">{res.eBase}</td>
                     <td className="px-3 py-2 tabular-nums">{res.pImpulse}</td>
                     <td className="px-3 py-2">
-                      <RiskBadge tier={res.tier} score={sc.paperScore} />
+                      <RiskBadge tier={res.tier} score={res.score} />
                     </td>
                   </tr>
                 );
@@ -765,7 +765,7 @@ export function ModelComplianceScreen() {
           <div className="border border-[#D4D4D4] p-3">
             <h3 className="font-bold text-black">Privacy &amp; Edge Power Constraints</h3>
             <p className="mt-1">
-              Production crowdsourcing discards raw audio waveforms immediately after A-weighting
+              On-device processing and waveform deletion are planned. Streamlit uploads are processed on the server. The browser-only React demo parses WAVs locally. Planned edge processing would discard waveforms after A-weighting
               and feature extraction, logging only anonymized metrics (Leq, Lmax, S), labels, and
               snapped coordinates; continuous edge DSP incurs smartphone battery drain.
             </p>

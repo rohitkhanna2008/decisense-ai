@@ -307,7 +307,7 @@ export function MapScreen() {
           </h1>
           <p className="mt-0.5 text-xs text-[#404040]">
             {evalModeLabel} · <span className="tabular-nums font-semibold">{summaryCounts.breaches}</span> of{' '}
-            <span className="tabular-nums font-semibold">{summaryCounts.total}</span> visible streets exceed
+            <span className="tabular-nums font-semibold">{summaryCounts.total}</span> visible interpolated street segments exceed
             statutory CPCB limits
           </p>
         </div>

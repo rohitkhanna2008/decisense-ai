@@ -20,6 +20,8 @@ ENV/
 Thumbs.db
 
 # Audio recordings - ignore raw field data but preserve directory via .gitkeep
+data/field/
+data/processed_wavs/
 data/raw_recordings/*
 !data/raw_recordings/.gitkeep
 

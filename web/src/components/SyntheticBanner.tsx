@@ -18,7 +18,7 @@ export function SyntheticBanner({
         <p className="leading-snug">
           <span className="font-bold uppercase tracking-wide">Synthetic Verification Data:</span>{' '}
           <span>
-            {contextLabel}. Not live sensor telemetry — the planned{' '}
+            {contextLabel}. Simulated data only. The planned{' '}
             <span className="tabular-nums font-medium">N &ge; 300</span> Chennai field campaign is
             pending.
           </span>

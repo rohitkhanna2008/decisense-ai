@@ -109,6 +109,7 @@ tab_capture, tab_calibrate, tab_history = st.tabs([
 # TAB 1: FIELD AUDIO LOGGER
 # =============================================================================
 with tab_capture:
+    st.info("Field recordings are uploaded to and processed on this server. Valid clips and metadata are stored locally on the server. Obtain consent before recording.")
     st.markdown("#### 1. Collector & Hardware Profile")
     col_u1, col_u2 = st.columns(2)
     with col_u1:
@@ -120,8 +121,8 @@ with tab_capture:
         if device_model == "Other / Custom Phone":
             device_model = st.text_input("Enter Device Model", value="Custom Field Phone", key="custom_device_name") or "Custom Field Phone"
 
-    offset_db = get_device_offset(device_model, default_offset=92.0)
-    st.caption(f"🔧 Active Hardware Calibration Offset: **+{offset_db:.1f} dB**")
+    offset_db = get_device_offset(device_model) if device_model in calibrated_devs else None
+    st.caption(f"Calibration offset: {offset_db} dB" if offset_db is not None else "No saved calibration. Save a device calibration in the next tab before processing.")
 
     st.markdown("---")
     st.markdown("#### 2. GPS Location & Corridor Anchors")
@@ -188,6 +189,8 @@ with tab_capture:
 
     st.markdown("---")
     st.markdown("#### 3. Audio Ingestion")
+    capture_date = st.date_input("Recording date (local)", value=datetime.now().date())
+    capture_time = st.time_input("Recording time (local)", value=datetime.now().time().replace(microsecond=0))
 
     # Audio input support: Streamlit 1.40+ audio_input or file upload
     audio_file = None
@@ -209,7 +212,7 @@ with tab_capture:
     if audio_file is not None:
         st.audio(audio_file)
 
-        if st.button("🚀 Process, Calibrate & Log Sample", type="primary", width="stretch", key="process_log_btn"):
+        if st.button("Process, Calibrate & Log Sample", type="primary", width="stretch", key="process_log_btn", disabled=offset_db is None):
             with st.spinner("Processing audio through QC validator and calibration pipeline..."):
                 raw_bytes = audio_file.getvalue()
                 
@@ -217,7 +220,7 @@ with tab_capture:
                 base_fname = f"fld_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}"
                 clips = process_and_standardize_audio(
                     raw_bytes,
-                    output_dir=PROCESSED_DIR,
+                    output_dir=os.path.join(PROJECT_ROOT, "data", "field", "clips"),
                     base_filename=base_fname
                 )
 
@@ -252,7 +255,8 @@ with tab_capture:
                                 crest_factor_db=spl_metrics["crest_factor_db"],
                                 device_model=device_model,
                                 collector_name=collector_name,
-                                csv_path=CSV_LOG_PATH
+                                timestamp=datetime.combine(capture_date, capture_time),
+                                csv_path=os.path.join(PROJECT_ROOT, "data", "field", "logs.csv")
                             )
                             registered_records.append((rec, spl_metrics))
 
@@ -323,8 +327,8 @@ with tab_calibrate:
 # =============================================================================
 with tab_history:
     st.markdown("#### 📋 Chennai Corridor Audio Logs")
-    df_logs = load_audio_logs(CSV_LOG_PATH)
-    st.caption(f"Total Registered Samples: **{len(df_logs)}** | Dataset: `data/chennai_audio_logs.csv`")
+    df_logs = load_audio_logs(os.path.join(PROJECT_ROOT, "data", "field", "logs.csv"))
+    st.caption(f"Total Registered Samples: **{len(df_logs)}** | Field dataset: `data/field/logs.csv`")
     
     if not df_logs.empty:
         display_cols = [
@@ -341,7 +345,7 @@ with tab_history:
         st.download_button(
             label="📥 Download CSV Dataset",
             data=df_logs.to_csv(index=False),
-            file_name="chennai_audio_logs.csv",
+            file_name="field_logs.csv",
             mime="text/csv",
             width="stretch"
         )
