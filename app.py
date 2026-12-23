@@ -35,6 +35,7 @@ from src.geospatial_engine import (
 from src.apilayer_geo import (
     list_country_codes, lookup_apilayer_geolocation, lookup_ipstack_geolocation, validate_within_country_bounds
 )
+from src.chatbot import dashboard_context, generate_answer, local_answer
 
 # Optional Plotly / Folium imports with graceful fallbacks
 try:
@@ -568,6 +569,49 @@ with st.expander("APILayer IP lookup"):
     if result and result["freegeoip"]["ip"] == geo_host_input.strip():
         st.success("APILayer IPstack lookup succeeded.")
         st.json(result["freegeoip"])
+
+# =============================================================================
+# Ask DeciSense
+# =============================================================================
+with st.expander("Ask DeciSense AI"):
+    context = dashboard_context(n_records, violations_count, mean_sleep_score, avg_leq, peak_lmax)
+    chat_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    use_ai = False
+    if chat_key:
+        st.caption("Optional AI responses send your question, recent chat messages and synthetic dashboard summary to OpenAI. API usage may incur charges. Avoid personal information.")
+        use_ai = st.checkbox("Enable OpenAI responses", key="decisense_use_ai")
+    else:
+        st.caption("Local guide mode. Configure OPENAI_API_KEY on the server to enable optional AI responses.")
+    history = st.session_state.setdefault("decisense_chat", [])
+    with st.form("decisense_chat_form", clear_on_submit=True):
+        question = st.text_input("Ask about the dashboard", max_chars=500, placeholder="Why are there 117 exceedances?")
+        submitted = st.form_submit_button("Send question")
+    if submitted and question.strip():
+        answer = None
+        mode = "Local guide"
+        if use_ai:
+            if st.session_state.get("decisense_ai_calls", 0) >= 10:
+                st.warning("Session AI request limit reached. Using the local guide.")
+            else:
+                st.session_state["decisense_ai_calls"] = st.session_state.get("decisense_ai_calls", 0) + 1
+                try:
+                    answer = generate_answer(question.strip(), context, history, chat_key)
+                    mode = "OpenAI"
+                except ValueError as exc:
+                    st.warning(str(exc) + " Using the local guide.")
+        if answer is None:
+            answer = local_answer(question.strip(), context)
+        history.extend([{"role": "user", "content": question.strip()},
+                        {"role": "assistant", "content": answer, "mode": mode}])
+        st.session_state["decisense_chat"] = history[-12:]
+    for message in st.session_state["decisense_chat"]:
+        with st.chat_message(message["role"]):
+            if message["role"] == "assistant":
+                st.caption(message.get("mode", "Local guide"))
+            st.text(message["content"])
+    if st.button("Clear chat", key="decisense_clear_chat"):
+        st.session_state["decisense_chat"] = []
+        st.rerun()
 
 # =============================================================================
 # TABS
