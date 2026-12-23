@@ -33,7 +33,7 @@ from src.geospatial_engine import (
     CHENNAI_CORRIDOR_STREETS, CPCB_LIMITS, run_idw_interpolation
 )
 from src.apilayer_geo import (
-    list_country_codes, lookup_apilayer_geolocation, lookup_ipapi_geolocation, validate_within_country_bounds
+    list_country_codes, lookup_apilayer_geolocation, lookup_ipstack_geolocation, validate_within_country_bounds
 )
 
 # Optional Plotly / Folium imports with graceful fallbacks
@@ -556,17 +556,17 @@ st.markdown(f"""
 # Optional IP lookup
 # =============================================================================
 with st.expander("APILayer IP lookup"):
-    st.caption("A lookup sends the entered public IP to APILayer IPAPI. Locations are approximate. 8.8.8.8 is a public DNS address for testing.")
-    geo_host_input = st.text_input("Public IP for optional IPAPI lookup", value="8.8.8.8", key="apilayer_host")
+    st.caption("A lookup sends the entered public IP to APILayer IPstack. Locations are approximate. 8.8.8.8 is a public DNS address for testing.")
+    geo_host_input = st.text_input("Public IP for optional IPstack lookup", value="8.8.8.8", key="apilayer_host")
     if st.button("Look up IP with APILayer", disabled=not api_key or not geo_host_input.strip()):
         try:
-            st.session_state["ipapi_result"] = lookup_ipapi_geolocation(geo_host_input, api_key)
+            st.session_state["ipapi_result"] = lookup_ipstack_geolocation(geo_host_input, api_key)
         except ValueError as exc:
             st.session_state.pop("ipapi_result", None)
             st.warning(str(exc))
     result = st.session_state.get("ipapi_result")
     if result and result["freegeoip"]["ip"] == geo_host_input.strip():
-        st.success("APILayer IPAPI lookup succeeded.")
+        st.success("APILayer IPstack lookup succeeded.")
         st.json(result["freegeoip"])
 
 # =============================================================================

@@ -263,7 +263,7 @@ class TestStreamlitApps(unittest.TestCase):
 
     def test_main_page_ip_lookup(self):
         with patch.dict(os.environ, {"APILAYER_IPAPI_KEY": "test-secret-value"}), patch(
-            "src.apilayer_geo.lookup_ipapi_geolocation",
+            "src.apilayer_geo.lookup_ipstack_geolocation",
             return_value={"freegeoip": {"ip": "8.8.8.8"}},
         ) as lookup:
             at = AppTest.from_file(os.path.join(PROJECT_ROOT, "app.py"), default_timeout=30).run()
@@ -271,7 +271,7 @@ class TestStreamlitApps(unittest.TestCase):
             button.click().run()
             self.assertEqual(len(at.exception), 0)
             lookup.assert_called_once_with("8.8.8.8", "test-secret-value")
-            self.assertIn("APILayer IPAPI lookup succeeded.", [s.value for s in at.success])
+            self.assertIn("APILayer IPstack lookup succeeded.", [s.value for s in at.success])
 
     def test_main_dashboard_loads_and_filters_cleanly(self):
         with warnings.catch_warnings(record=True) as caught:

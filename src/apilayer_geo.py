@@ -12,6 +12,7 @@ import csv
 import io
 import math
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -233,29 +234,36 @@ def _context_for_record(freegeoip_record, source):
         "bounds_message": bounds_msg,
     }
 
-def lookup_ipapi_geolocation(ip_address, access_key, timeout=5.0):
-    """Look up an explicitly supplied public IP using APILayer IPAPI over HTTPS."""
+def lookup_ipstack_geolocation(ip_address, access_key, timeout=5.0):
+    """Look up an explicitly supplied public IP using the APILayer IPstack gateway."""
     try:
         address = ipaddress.ip_address(str(ip_address).strip())
     except ValueError:
         raise ValueError("Enter a valid public IPv4 or IPv6 address.") from None
     if not address.is_global:
-        raise ValueError("IPAPI lookup requires a public IP address.")
+        raise ValueError("IPstack lookup requires a public IP address.")
     if not access_key:
         raise ValueError("APILAYER_IPAPI_KEY is not configured.")
     query = urllib.parse.urlencode({"access_key": access_key})
-    url = f"https://api.ipapi.com/api/{address}?{query}"
+    url = f"https://api.apilayer.net/ipstack/{address}?{query}"
     try:
         with urllib.request.urlopen(url, timeout=timeout) as response:
             payload = json.load(response)
+    except urllib.error.HTTPError as exc:
+        reason = {401: "Check the API key.", 403: "Check IPstack plan access.",
+                  429: "The request limit was reached."}.get(exc.code, "Try again later.")
+        raise ValueError(f"IPstack returned HTTP {exc.code}. {reason}") from None
     except Exception:
         # Avoid exposing request URLs, which contain the access key.
-        raise ValueError("IPAPI request failed. Check the key, quota and network.") from None
+        raise ValueError("IPstack request failed. Check the key, quota and network.") from None
     if not isinstance(payload, dict) or payload.get("error") or payload.get("success") is False:
-        raise ValueError("IPAPI returned an error. Check the key and quota.")
+        error = payload.get("error") if isinstance(payload, dict) else None
+        code = error.get("code") if isinstance(error, dict) else None
+        reason = {101: "Check the API key.", 104: "The request limit was reached."}.get(code, "Check the key and quota.")
+        raise ValueError(f"IPstack returned an error. {reason}")
     code = str(payload.get("country_code") or "").upper()
     if code not in load_apilayer_countries():
-        raise ValueError("IPAPI returned no supported country code.")
+        raise ValueError("IPstack returned no supported country code.")
     tz = payload.get("time_zone") or {}
     record = build_freegeoip_record(
         ip=payload.get("ip") or str(address), country_code=code,
@@ -265,4 +273,4 @@ def lookup_ipapi_geolocation(ip_address, access_key, timeout=5.0):
         time_zone=tz.get("id", "") if isinstance(tz, dict) else str(tz),
         latitude=payload.get("latitude"), longitude=payload.get("longitude"),
     )
-    return _context_for_record(record, "APILayer IPAPI (IP estimate)")
+    return _context_for_record(record, "APILayer IPstack (IP estimate)")
