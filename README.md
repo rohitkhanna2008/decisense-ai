@@ -78,10 +78,10 @@ Country bounding boxes are coarse rectangles and do not establish whether a
 point lies within a country or a street. The bundled table is a snapshot.
 
 The dashboard can optionally query
-[APILayer IPAPI](https://docs.apilayer.com/ipapi/docs/api-documentation).
+[APILayer IPstack](https://docs.apilayer.com/apilayer/docs/quickstart-guide-7).
 Set `APILAYER_IPAPI_KEY` in the server environment or Streamlit Community Cloud
 secrets before using the public-IP lookup button. Keep the key out of Git.
-The entered IP is sent to IPAPI only when the button is pressed. IP-derived
+The entered IP is sent to IPstack only when the button is pressed. The existing `APILAYER_IPAPI_KEY` secret name is retained for compatibility and must contain your APILayer access key with IPstack access. IP-derived
 coordinates are approximate and cannot validate a recording's GPS location.
 Without a key, the dashboard shows the selected local country profile only.
 The archived [freegeoip repository](https://github.com/apilayer/freegeoip)
