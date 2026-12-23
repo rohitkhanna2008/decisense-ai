@@ -7,6 +7,9 @@ Combines schemas and datasets from:
 
 from functools import lru_cache
 import json
+import ipaddress
+import csv
+import io
 import math
 import os
 import urllib.parse
@@ -18,25 +21,9 @@ DATA_DIR = os.path.join(
 )
 APILAYER_COUNTRIES_PATH = os.path.join(DATA_DIR, "apilayer_countries.json")
 
-# Default Chennai / RIT Corridor geolocation record in apilayer/freegeoip schema
-DEFAULT_CHENNAI_FREEGEOIP = {
-    "ip": "127.0.0.1",
-    "country_code": "IN",
-    "country_name": "India",
-    "region_code": "TN",
-    "region_name": "Tamil Nadu",
-    "city": "Chennai",
-    "zip_code": "600056",
-    "time_zone": "Asia/Kolkata",
-    "latitude": 13.0475,
-    "longitude": 80.0250,
-    "metro_code": 0,
-}
-
-
 @lru_cache(maxsize=2)
 def load_apilayer_countries(filepath=APILAYER_COUNTRIES_PATH):
-    """Loads the 249-country metadata dictionary from apilayer/geolocationapi."""
+    """Load the bundled APILayer geolocationapi country snapshot."""
     if not os.path.exists(filepath):
         return {}
     try:
@@ -56,35 +43,13 @@ def list_country_codes(filepath=APILAYER_COUNTRIES_PATH):
 def get_country_metadata(country_code="IN", filepath=APILAYER_COUNTRIES_PATH):
     """
     Returns country metadata matching apilayer/geolocationapi /api/countries/{country_code}.
-    Falls back to minimal IN defaults if the JSON file is absent.
+    Returns an empty mapping for unknown or unavailable country codes.
     """
     code = str(country_code or "IN").strip().upper()
     countries = load_apilayer_countries(filepath)
     if code in countries:
         return countries[code]
-    if "IN" in countries:
-        return countries["IN"]
-    return {
-        "alpha2": "IN",
-        "alpha3": "IND",
-        "name": "India",
-        "continent": "Asia",
-        "region": "Asia",
-        "subregion": "Southern Asia",
-        "world_region": "APAC",
-        "country_code": "91",
-        "currency_code": "INR",
-        "languages_official": ["hi", "en"],
-        "start_of_week": "monday",
-        "geo": {
-            "latitude": 20.593684,
-            "longitude": 78.96288,
-            "bounds": {
-                "northeast": {"lat": 35.5087008, "lng": 97.39535869999999},
-                "southwest": {"lat": 6.4626999, "lng": 68.1097},
-            },
-        },
-    }
+    return {}
 
 
 def validate_within_country_bounds(lat, lon, country_code="IN"):
@@ -101,12 +66,14 @@ def validate_within_country_bounds(lat, lon, country_code="IN"):
         return False, "Coordinates must be finite."
 
     meta = get_country_metadata(country_code)
+    if not meta:
+        return False, f"Unknown country code: {country_code}."
     bounds = (meta.get("geo") or {}).get("bounds") or {}
     sw = bounds.get("southwest") or {}
     ne = bounds.get("northeast") or {}
 
     if not all(k in sw and k in ne for k in ("lat", "lng")):
-        return True, f"No bounding box defined for {meta.get('alpha2', country_code)}."
+        return False, f"No bounding box defined for {meta.get('alpha2', country_code)}."
 
     min_lat, max_lat = float(sw["lat"]), float(ne["lat"])
     min_lon, max_lon = float(sw["lng"]), float(ne["lng"])
@@ -118,7 +85,7 @@ def validate_within_country_bounds(lat, lon, country_code="IN"):
 
 
 def build_freegeoip_record(
-    ip="127.0.0.1",
+    ip="",
     country_code="IN",
     country_name=None,
     region_code="",
@@ -136,26 +103,28 @@ def build_freegeoip_record(
     meta = get_country_metadata(country_code)
     geo = meta.get("geo") or {}
     resolved_code = str(meta.get("alpha2") or country_code or "IN").upper()
-    resolved_name = country_name or meta.get("name", "India")
+    resolved_name = country_name or meta.get("name", "")
 
-    if resolved_code == "IN" and latitude is None and longitude is None:
-        base = dict(DEFAULT_CHENNAI_FREEGEOIP)
-        base["ip"] = str(ip or "127.0.0.1")
-        return base
+    def coordinate(value):
+        try:
+            value = float(value)
+            return value if math.isfinite(value) else None
+        except (ValueError, TypeError):
+            return None
 
-    lat_val = float(latitude if latitude is not None else geo.get("latitude", 0.0))
-    lon_val = float(longitude if longitude is not None else geo.get("longitude", 0.0))
+    lat_val = coordinate(latitude)
+    lon_val = coordinate(longitude)
     return {
-        "ip": str(ip or "127.0.0.1"),
+        "ip": str(ip or ""),
         "country_code": resolved_code,
         "country_name": resolved_name,
         "region_code": str(region_code or ""),
         "region_name": str(region_name or ""),
         "city": str(city or ""),
         "zip_code": str(zip_code or ""),
-        "time_zone": str(time_zone or ("Asia/Kolkata" if resolved_code == "IN" else "UTC")),
-        "latitude": round(lat_val, 4),
-        "longitude": round(lon_val, 4),
+        "time_zone": str(time_zone or ""),
+        "latitude": lat_val,
+        "longitude": lon_val,
         "metro_code": int(metro_code or 0),
     }
 
@@ -175,7 +144,9 @@ def format_freegeoip_csv(record):
         "longitude",
         "metro_code",
     ]
-    return ",".join(str(record.get(c, "")) for c in cols)
+    output = io.StringIO()
+    csv.writer(output, lineterminator="").writerow([record.get(c, "") for c in cols])
+    return output.getvalue()
 
 
 def lookup_apilayer_geolocation(
@@ -190,7 +161,7 @@ def lookup_apilayer_geolocation(
     Always falls back cleanly to local apilayer/geolocationapi data.
     """
     freegeoip_record = None
-    source = "apilayer/geolocationapi (local countries.json)"
+    source = "APILayer country snapshot; no IP lookup"
 
     host = str(ip_or_host or "").strip()
     endpoint_base = os.environ.get("DECISENSE_FREEGEOIP_URL", "").strip().rstrip("/")
@@ -221,10 +192,14 @@ def lookup_apilayer_geolocation(
 
     if freegeoip_record is None:
         freegeoip_record = build_freegeoip_record(
-            ip=host or "127.0.0.1",
+            ip="",
             country_code=country_code,
         )
 
+    return _context_for_record(freegeoip_record, source)
+
+
+def _context_for_record(freegeoip_record, source):
     country_meta = get_country_metadata(freegeoip_record["country_code"])
     geo = country_meta.get("geo") or {}
     bounds = geo.get("bounds") or {}
@@ -257,3 +232,37 @@ def lookup_apilayer_geolocation(
         "within_country_bounds": within_bounds,
         "bounds_message": bounds_msg,
     }
+
+def lookup_ipapi_geolocation(ip_address, access_key, timeout=5.0):
+    """Look up an explicitly supplied public IP using APILayer IPAPI over HTTPS."""
+    try:
+        address = ipaddress.ip_address(str(ip_address).strip())
+    except ValueError:
+        raise ValueError("Enter a valid public IPv4 or IPv6 address.") from None
+    if not address.is_global:
+        raise ValueError("IPAPI lookup requires a public IP address.")
+    if not access_key:
+        raise ValueError("APILAYER_IPAPI_KEY is not configured.")
+    query = urllib.parse.urlencode({"access_key": access_key})
+    url = f"https://api.ipapi.com/api/{address}?{query}"
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as response:
+            payload = json.load(response)
+    except Exception:
+        # Avoid exposing request URLs, which contain the access key.
+        raise ValueError("IPAPI request failed. Check the key, quota and network.") from None
+    if not isinstance(payload, dict) or payload.get("error") or payload.get("success") is False:
+        raise ValueError("IPAPI returned an error. Check the key and quota.")
+    code = str(payload.get("country_code") or "").upper()
+    if code not in load_apilayer_countries():
+        raise ValueError("IPAPI returned no supported country code.")
+    tz = payload.get("time_zone") or {}
+    record = build_freegeoip_record(
+        ip=payload.get("ip") or str(address), country_code=code,
+        country_name=payload.get("country_name"),
+        region_code=payload.get("region_code"), region_name=payload.get("region_name"),
+        city=payload.get("city"), zip_code=payload.get("zip"),
+        time_zone=tz.get("id", "") if isinstance(tz, dict) else str(tz),
+        latitude=payload.get("latitude"), longitude=payload.get("longitude"),
+    )
+    return _context_for_record(record, "APILayer IPAPI (IP estimate)")

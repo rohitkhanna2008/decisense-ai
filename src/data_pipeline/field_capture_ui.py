@@ -166,9 +166,8 @@ with tab_capture:
     apilayer_in = lookup_apilayer_geolocation(country_code="IN")
     in_ok, in_msg = validate_within_country_bounds(latitude, longitude, "IN")
     c_in = apilayer_in["country"]
-    fg_in = apilayer_in["freegeoip"]
     st.caption(
-        f"🌐 APILayer Context: **{c_in['alpha2']}/{c_in['alpha3']}** · {fg_in['time_zone']} · "
+        f"APILayer country snapshot: **{c_in['alpha2']}/{c_in['alpha3']}** · "
         f"{c_in['calling_code']} · {c_in['currency_code']} | {'✓' if in_ok else '!'} {in_msg}"
     )
 

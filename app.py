@@ -33,7 +33,7 @@ from src.geospatial_engine import (
     CHENNAI_CORRIDOR_STREETS, CPCB_LIMITS, run_idw_interpolation
 )
 from src.apilayer_geo import (
-    list_country_codes, lookup_apilayer_geolocation, validate_within_country_bounds
+    list_country_codes, lookup_apilayer_geolocation, lookup_ipapi_geolocation, validate_within_country_bounds
 )
 
 # Optional Plotly / Folium imports with graceful fallbacks
@@ -429,12 +429,27 @@ with st.sidebar:
         index=default_cc_idx,
         key="apilayer_country",
     )
+    st.caption("Country profiles use a bundled APILayer snapshot. Country bounds are coarse and do not verify street locations.")
     geo_host_input = st.text_input(
-        "freegeoip Host / IP",
-        value="127.0.0.1",
-        help="Uses apilayer/freegeoip schema and apilayer/geolocationapi country metadata.",
+        "Public IP for optional IPAPI lookup",
+        value="",
+        help="A lookup sends this IP to APILayer IPAPI. IP locations are approximate.",
         key="apilayer_host",
     )
+    api_key = os.environ.get("APILAYER_IPAPI_KEY", "").strip()
+    if not api_key:
+        st.caption("Live IP lookup is unavailable until APILAYER_IPAPI_KEY is configured on the server.")
+    if st.button("Look up IP with APILayer", disabled=not api_key or not geo_host_input.strip()):
+        try:
+            st.session_state["ipapi_result"] = lookup_ipapi_geolocation(geo_host_input, api_key)
+        except ValueError as exc:
+            st.session_state.pop("ipapi_result", None)
+            st.warning(str(exc))
+    result = st.session_state.get("ipapi_result")
+    if result and result["freegeoip"]["ip"] == geo_host_input.strip():
+        st.caption("APILayer IPAPI estimate. This does not establish a recording location.")
+        st.json(result["freegeoip"])
+
 
     st.markdown("---")
     st.markdown("### ⚖️ CPCB Statutory Limits")
@@ -676,7 +691,7 @@ with tab_map:
         with geo_c1:
             st.metric("Country (ISO)", f"{c_meta['alpha2']} / {c_meta['alpha3']}")
         with geo_c2:
-            st.metric("City / Time Zone", f"{fg_rec['city'] or c_meta['name']} · {fg_rec['time_zone']}")
+            st.metric("IP location", "Not queried")
         with geo_c3:
             st.metric("Calling / Currency", f"{c_meta['calling_code']} · {c_meta['currency_code']}")
         with geo_c4:
@@ -685,7 +700,7 @@ with tab_map:
             f"Source: {apilayer_ctx['source']} | Region: {c_meta['subregion']} ({c_meta['world_region']}) | "
             f"{corridor_bounds_msg}"
         )
-        with st.expander("View freegeoip + geolocationapi Payload", expanded=False):
+        with st.expander("View local country snapshot", expanded=False):
             st.json(apilayer_ctx)
             st.code(apilayer_ctx["freegeoip_csv"], language="text")
 
