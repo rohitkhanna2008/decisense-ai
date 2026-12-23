@@ -2,6 +2,10 @@
 
 Use the local Streamlit dashboard and field logger, or the React map. All bundled corridor data is synthetic. Keep the demonstration to about five minutes.
 
+The presentation PDF has slides on pages 1–14 and the research paper follows. Use pages 2–8 for the problem, architecture, index, map and benchmarks. Pages 9–13 cover privacy, next steps, IPstack, the chatbot and software tests. Page 14 links to the live dashboard.
+
+For a reliable demo, open **Ask DeciSense AI** and ask why 117 synthetic logs exceed limits. The local guide works without a paid API call. DeepSeek returned HTTP 402 during the live check, so enable it only if the account has sufficient balance. The 100 test runs used mocked external AI responses.
+
 ## 1. Problem and audience — Rohit Khanna B.K
 
 Short horns can be obscured by an average. Show the corridor map and explain how residents can flag locations for TNPCB and GCC to investigate. Point out the synthetic notice.
