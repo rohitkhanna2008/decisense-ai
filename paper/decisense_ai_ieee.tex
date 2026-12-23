@@ -49,7 +49,7 @@ Corresponding author: Rohit Khanna B.K (e-mail: bkrohitkhanna@gmail.com)}
 
 % ============================================================
 \begin{abstract}
-Indian noise regulation rests on time-averaged levels, but the events that fragment sleep beside heavy-goods corridors last one or two seconds and barely move an eight-hour $\Leq$. This paper presents DeciSense AI, a crowdsourced acoustic event classification and geospatial sleep-disruption mapping framework for the Poonamallee--Kuthambakkam--Porur stretch of National Highway 48 (NH-48) in Chennai. Audio is standardized at 16~kHz mono (8/16/24/32-bit PCM and float WAV decoding), A-weighted with a cached digital IEC 61672-1 filter, offset-calibrated per device, and tracked with a 125~ms fast-response detector. A five-class classifier separates vehicular honking, continuous traffic, construction piling, public-address loudspeakers and ambient baseline from log-Mel, MFCC, spectral and crest-factor features. Stratified five-fold cross-validation yields 96.0\% accuracy and a macro F1 of 0.901, at 7.15~ms mean feature extraction latency per 5.0~s clip. We define a Sleep-Disruption Index $S\in[0,100]$ that adds an impulse penalty on $\Lmax-\Leq$ to a zone-referenced exceedance term built on the CPCB 2000 limits. Statutory 100~m silence zones are buffered in UTM Zone~44N (EPSG:32644), station values are interpolated by $k$-nearest-neighbour inverse distance weighting ($k=5$, $p=2$) in 2.68~s end-to-end, and location metadata is enriched using \texttt{apilayer/geolocationapi} (249-country ISO bounds) and \texttt{apilayer/freegeoip} schemas. Software stability is verified across 22 automated unit/UI tests and 100 end-to-end stress-test iterations.
+Indian noise regulation rests on time-averaged levels, but the events that fragment sleep beside heavy-goods corridors last one or two seconds and barely move an eight-hour $\Leq$. This paper presents DeciSense AI, a crowdsourced acoustic event classification and geospatial sleep-disruption mapping framework for the Poonamallee--Kuthambakkam--Porur stretch of National Highway 48 (NH-48) in Chennai. Audio is standardized at 16~kHz mono (8/16/24/32-bit PCM and float WAV decoding), A-weighted with a cached digital IEC 61672-1 filter, offset-calibrated per device, and tracked with a 125~ms fast-response detector. A five-class classifier separates vehicular honking, continuous traffic, construction piling, public-address loudspeakers and ambient baseline from log-Mel, MFCC, spectral and crest-factor features. Stratified five-fold cross-validation yields 96.0\% accuracy and a macro F1 of 0.901, at 7.15~ms mean feature extraction latency per 5.0~s clip. We define a Sleep-Disruption Index $S\in[0,100]$ that adds an impulse penalty on $\Lmax-\Leq$ to a zone-referenced exceedance term built on the CPCB 2000 limits. Statutory 100~m silence zones are buffered in UTM Zone~44N (EPSG:32644), station values are interpolated by $k$-nearest-neighbour inverse distance weighting ($k=5$, $p=2$) in 2.68~s end-to-end, and location metadata is enriched using \texttt{apilayer/geolocationapi} (249-country ISO bounds) and \texttt{apilayer/freegeoip} schemas. The Python test runner passed 36 tests per run across 100 repeated runs (3,600 test executions).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -208,7 +208,7 @@ OSMnx \cite{osmnx} & n/a & n/a & No & n/a & Geometry only \\
 \section{System Architecture and Signal-Processing Methodology}
 \label{sec:method}
 
-The pipeline has four stages: (1) calibrated level capture, (2) feature extraction and classification, (3) Sleep-Disruption Index computation, and (4) geospatial modelling and publication (Fig.~\ref{fig:pipeline}).
+The architecture organizes ten modules (A--J) into three stages: audio acquisition and classification, index and spatial computation, and visualization and reporting (Fig.~\ref{fig:pipeline}).
 
 \begin{figure*}[!t]
 \centering
@@ -389,7 +389,7 @@ w_i&=\|\mathbf x-\mathbf x_i\|^{-p},
 \end{split}
 \label{eq:idw}
 \end{equation}
-with $\hat z(\mathbf x) = z_i$ when $\mathbf x$ coincides with a station. Levels are interpolated in the energy domain, $z_i = 10^{L_i/10}$, and converted back with $10\log_{10}$, because averaging decibels directly biases the result low. The index $S$ is already on a linear 0--100 scale and is interpolated directly. The $k$-d tree query costs $O(\log n)$ per grid cell for $n$ stations. End-to-end runtime across the 12 primary corridor ways and 150 stations takes 2.82~s on an x86\_64 host processor.
+with $\hat z(\mathbf x) = z_i$ when $\mathbf x$ coincides with a station. Levels are interpolated in the energy domain, $z_i = 10^{L_i/10}$, and converted back with $10\log_{10}$, because averaging decibels directly biases the result low. The index $S$ is already on a linear 0--100 scale and is interpolated directly. A balanced $k$-d tree can provide approximately $O(\log n)$ neighbour lookup in this low-dimensional setting; worst-case lookup can be $O(n)$. IDW weighting is a separate step. End-to-end runtime across the 12 primary corridor ways and 150 stations takes 2.82~s on an x86\_64 host processor.
 
 % ============================================================
 \section{Experimental Evaluation and Zone-Wise Compliance Audit}
@@ -416,7 +416,7 @@ Macro F1 (5 classes) & 0.901 \\
 Mean feature extraction latency per 5.0~s clip & 7.15 ms \\
 Real-time factor (7.15~ms / 5000~ms) & $1.43\times10^{-3}$ ($699\times$ real time) \\
 End-to-end pipeline runtime & 2.68 s \\
-Automated tests & 22/22 unit \& AppTest pass; 100/100 stress pass \\
+Automated tests & 36 tests per run; 100/100 suite runs passed \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -499,7 +499,7 @@ Industrial$^\dagger$ & 0 & -- (75) & -- (70) & -- / -- & -- / -- \\
 \bottomrule
 \end{tabular}\\
 \vspace{2pt}
-\raggedright\footnotesize{$^\dagger$No dedicated industrial monitoring stations were surveyed during the initial corridor deployment campaign.}
+\raggedright\footnotesize{$^\dagger$No industrial field measurements are included. The corridor results are synthetic.}
 \end{table*}
 
 Two-thirds of night-time silence-zone stations (12 of 18, 66.7\%) exceed the statutory 40~dB(A) threshold, with daytime silence levels averaging 62.4~dB(A) (+12.4~dB(A) over statutory limits). In commercial corridors, nocturnal breaches reach 96.7\%, with peak impulse spikes lifting sleep-disruption scores above 50 across 63.3\% of highway observation stations.

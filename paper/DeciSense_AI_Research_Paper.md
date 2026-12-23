@@ -11,7 +11,7 @@ $^2$Department of Humanities and Science, Rajalakshmi Institute of Technology, C
 
 ## Abstract
 
-Urban arterial corridors in rapidly growing metropolitan regions such as Chennai experience chronic daytime and nocturnal acoustic pollution that routinely exceeds statutory environmental limits. Conventional regulatory monitoring relies on sparse, static sound level meters that report only time-averaged equivalent continuous sound levels ($L_{\text{eq}}$). Because energetic averaging dilutes brief, high-amplitude acoustic transients, static monitors mask nocturnal impulse peaks ($L_{\max}$) such as vehicular air-horns and construction piling strikes that provoke cortical micro-awakenings and sleep fragmentation, while offering no source attribution or street-level spatial resolution. This paper presents **DeciSense AI**, a crowdsourced acoustic event classification and geospatial sleep-disruption mapping framework designed for urban corridors including the **Poonamallee–Kuthambakkam–Porur stretch of National Highway 48 (NH-48)** in Chennai. The framework integrates calibrated 16 kHz monaural smartphone audio acquisition (8/16/24/32-bit PCM and IEEE float WAV decoding), cached digital IEC 61672-1 A-weighting, per-device reference offset calibration, 64-band Log-Mel spectrogram and 66-dimensional acoustic feature extraction, transfer-learned sound event classification (YAMNet/MobileNetV1 with a 1D-CNN or dense classification head alongside an implemented MLP and physics-ensemble fallback), a composite **Sleep-Disruption Index** ($S \in [0, 100]$) anchored to India's Central Pollution Control Board (CPCB) 2000 limits and World Health Organization (WHO) sleep benchmarks, automated 100 m statutory silence-zone buffering in UTM Zone 44N (`EPSG:32644`), $k$-nearest-neighbor Inverse Distance Weighting (IDW) interpolation over OpenStreetMap road networks, and standardized geographic context enrichment via `apilayer/geolocationapi` (249-country ISO bounds) and `apilayer/freegeoip` schemas. Analytical verification confirms that ten 1 s horn blasts at 88 dB(A) over an 8-hour commercial night increase $L_{\text{eq}}$ by only 0.56 dB(A) yet elevate $S$ from 19.7 to 49.8. We clearly distinguish completed, unit-tested software modules (`22/22` unit/`AppTest` checks, `100/100` stress-test iterations, `96.0%` 5-fold CV accuracy on the 150-clip verification set at `7.15 ms/clip` latency) from planned field data collection ($N \ge 300$ clips) and human sleep-survey validation, establishing a reproducible foundation aligned with UN Sustainable Development Goals 11 and 3.
+Urban arterial corridors in rapidly growing metropolitan regions such as Chennai experience chronic daytime and nocturnal acoustic pollution that routinely exceeds statutory environmental limits. Conventional regulatory monitoring relies on sparse, static sound level meters that report only time-averaged equivalent continuous sound levels ($L_{\text{eq}}$). Because energetic averaging dilutes brief, high-amplitude acoustic transients, static monitors mask nocturnal impulse peaks ($L_{\max}$) such as vehicular air-horns and construction piling strikes that provoke cortical micro-awakenings and sleep fragmentation, while offering no source attribution or street-level spatial resolution. This paper presents **DeciSense AI**, a crowdsourced acoustic event classification and geospatial sleep-disruption mapping framework designed for urban corridors including the **Poonamallee–Kuthambakkam–Porur stretch of National Highway 48 (NH-48)** in Chennai. The framework integrates calibrated 16 kHz monaural smartphone audio acquisition (8/16/24/32-bit PCM and IEEE float WAV decoding), cached digital IEC 61672-1 A-weighting, per-device reference offset calibration, 64-band Log-Mel spectrogram and 66-dimensional acoustic feature extraction, transfer-learned sound event classification (YAMNet/MobileNetV1 with a 1D-CNN or dense classification head alongside an implemented MLP and physics-ensemble fallback), a composite **Sleep-Disruption Index** ($S \in [0, 100]$) anchored to India's Central Pollution Control Board (CPCB) 2000 limits and World Health Organization (WHO) sleep benchmarks, automated 100 m statutory silence-zone buffering in UTM Zone 44N (`EPSG:32644`), $k$-nearest-neighbor Inverse Distance Weighting (IDW) interpolation over OpenStreetMap road networks, and standardized geographic context enrichment via `apilayer/geolocationapi` (249-country ISO bounds) and `apilayer/freegeoip` schemas. Analytical verification confirms that ten 1 s horn blasts at 88 dB(A) over an 8-hour commercial night increase $L_{\text{eq}}$ by only 0.56 dB(A) yet elevate $S$ from 19.7 to 49.8. We clearly distinguish completed, unit-tested software modules (36 tests per run, 100/100 repeated suite runs (3,600 test executions), `96.0%` 5-fold CV accuracy on the 150-clip verification set at `7.15 ms/clip` latency) from planned field data collection ($N \ge 300$ clips) and human sleep-survey validation, establishing a reproducible foundation aligned with UN Sustainable Development Goals 11 and 3.
 
 **Index Terms—** Acoustic pollution, crowdsourced sensing, environmental sound classification, impulse noise, inverse distance weighting, Log-Mel spectrogram, silence zones, sleep-disruption index, APILayer geolocation.
 
@@ -74,8 +74,8 @@ The primary objectives of this research are: (1) to implement a calibrated 16 kH
 | YAMNet / 1D-CNN Fine-Tuning | **Proposed** | TF-Hub hook ready (`DECISENSE_LOAD_YAMNET=1`); awaits field corpus |
 | Sleep Index $S$, 100 m Buffers & IDW | **Completed** | GeoJSON exports (`2.68 s` pipeline) + `AppTest` verified |
 | APILayer Geo Context (`geolocationapi` + `freegeoip`) | **Completed** | 249-country ISO bounds & 11-field schema (`src/apilayer_geo.py`) |
-| Streamlit + Folium Dashboard & Field UI | **Completed** | `22/22` tests, `100/100` stress iterations, live browser verified |
-| Chennai Field Corpus ($N \ge 300$) & Survey | **Planned** | Protocol & mobile capture UI (`field_capture_ui.py`) ready |
+| Streamlit + Folium Dashboard & Field UI | **Completed** | 36 tests per run; 100/100 repeated suite runs passed |
+| Chennai Field Corpus ($N \ge 300$) & Survey | **Planned** | No field corpus or survey validation yet |
 
 ---
 
@@ -113,14 +113,16 @@ $$(14)\text{–}(16)\quad E_{\text{base}} = 2.0\max(0, L_{\text{eq}}-L_{\text{li
 
 $$(17)\quad \hat{V}(\mathbf{x}) = \frac{\sum_{i\in\mathcal{N}_k} w_i(\mathbf{x})v_i}{\sum_{i\in\mathcal{N}_k} w_i(\mathbf{x})}, \quad w_i(\mathbf{x}) = \max(d(\mathbf{x},\mathbf{x}_i), \varepsilon_d)^{-p}$$
 
-### TABLE IV — CPCB Statutory Noise Limits [1] and WHO Sleep Targets [2]
+### TABLE IV — CPCB Statutory Noise Limits [1]
 
-| Zone Category | Day (06–22) | Night (22–06) | WHO Indoor / Façade Target |
-| :--- | :---: | :---: | :--- |
-| Industrial (Zone A) | 75 dB(A) | 70 dB(A) | Not specified |
-| Commercial (Zone B) | 65 dB(A) | 55 dB(A) | Not specified |
-| Residential (Zone C) | 55 dB(A) | 45 dB(A) | 30 / 45 dB(A) $L_{\text{Aeq}}$ |
-| Silence ($\le 100\text{ m}$, Zone D) | 50 dB(A) | 40 dB(A) | 45 / 60 dB(A) $L_{\text{Amax}}$ |
+| Zone category | Day (06-22) | Night (22-06) |
+| :--- | :---: | :---: |
+| Industrial | 75 dB(A) | 70 dB(A) |
+| Commercial | 65 dB(A) | 55 dB(A) |
+| Residential | 55 dB(A) | 45 dB(A) |
+| Silence | 50 dB(A) | 40 dB(A) |
+
+WHO 1999 bedroom guidance [2] gives indoor targets of 30 dB LAeq and 45 dB LAmax. Approximate open-window facade equivalents are 45 and 60 dB respectively. These are not statutory zone limits. TNPCB enforces the Rules in Tamil Nadu.
 
 ### TABLE V — Analytical Verification of Sleep-Disruption Index Scenarios
 
@@ -166,7 +168,7 @@ DeciSense AI pairs a proposed **YAMNet (MobileNetV1) + 1D-CNN/Dense** transfer-l
 | Audio & ML Stack (Impl.) | `numpy`, `scipy`, `scikit-learn` (optional `librosa`, `soundfile`) | A-weighting, STFT, Mel, MLP/RF |
 | Deep Stack (Proposed) | `tensorflow`, `tensorflow_hub` (YAMNet) | MobileNetV1 embeddings & 1D-CNN |
 | GIS & Dashboard (Impl.) | `folium`, `streamlit`, `streamlit-folium`, `apilayer` geo | EPSG:32644 buffers, IDW & web UI |
-| Evaluation Protocol | 5-fold CV, 22 unit/`AppTest`, 100-iter stress test | Classifier, SPL, GIS & UI verification |
+| Evaluation Protocol | 5-fold CV; 36 tests per run, 100 repeated suite runs | Classifier, SPL, GIS & UI verification |
 
 ---
 
@@ -176,18 +178,18 @@ DeciSense AI pairs a proposed **YAMNet (MobileNetV1) + 1D-CNN/Dense** transfer-l
 
 | System Component | Metric | Target Benchmark | Verified Result | Status |
 | :--- | :--- | :---: | :---: | :--- |
-| 5-Class Classifier (150-clip CV) | Overall Accuracy / Macro F1 | $\ge 88.0\%$ / $\ge 0.85$ | **96.0% / 0.901** (RF: 100%) | Verified (Synthetic Set) |
+| 5-Class Classifier (150-clip CV) | Overall Accuracy / Macro F1 | $\ge 88.0\%$ / $\ge 0.85$ | **96.0% / 0.901** | Verified (Synthetic Set) |
 | Master Benchmark WAVs (5 classes) | Live Classifier Accuracy | 5 / 5 classes | **5 / 5 (`0.999–1.000` conf.)** | Verified |
 | Feature Extraction & Pipeline | Latency / Full Runtime | Real-time ($< 5\text{ s}$) | **7.15 ms/clip** / **2.68 s** | Verified |
-| Software & UI Stability | Unit + `AppTest` + Stress | 100% pass | **22/22 tests + 100/100 stress** | Verified |
-| Chennai Field Corpus & Survey | Field F1 / MAE / RMSE / $r$ | $\ge 0.75$ / $\le 2.0\text{ dB}$ / $\le 3.5\text{ dB}$ / $r \ge 0.70$ | Pending Field Campaign | Protocol Ready |
+| Software & UI Stability | Unit + `AppTest` + Stress | 100% pass | **36 tests per run; 100/100 suite runs (3,600 executions)** | Verified |
+| Chennai Field Corpus & Survey | Field F1 / MAE / RMSE / $r$ | $\ge 0.75$ / $\le 2.0\text{ dB}$ / $\le 3.5\text{ dB}$ / $r \ge 0.70$ | Pending field campaign | Planned |
 
 ---
 
 ## XII. Results and Discussion
 
 - **Analytical Impulse Masking:** Ten 88 dB(A) horns over an 8-hour night shift $L_{\text{eq},8\text{h}}$ by only `+0.56 dB(A)` yet surge nocturnal $S$ from `19.7` to `49.8` (`+153%`).
-- **Software & Model Verification:** `python src/run_full_pipeline.py` executes in `2.68 s`, achieving `96.0%` 5-fold CV accuracy (`0.901` macro F1) and `7.15 ms/clip` latency (`pa_loudspeaker` recall `0.455`, F1 `0.625`; all other classes `0.923–1.000` F1). All `22/22` unit/`AppTest` checks and `100/100` end-to-end stress-test iterations pass, and live browser testing confirmed `24/24` OpenStreetMap tiles and all colored Folium overlays render with zero errors.
+- **Software & Model Verification:** `python src/run_full_pipeline.py` executes in `2.68 s`, achieving `96.0%` 5-fold CV accuracy (`0.901` macro F1) and `7.15 ms/clip` latency (`pa_loudspeaker` recall `0.455`, F1 `0.625`; all other classes `0.923–1.000` F1). All 36 tests passed in each of 100 repeated suite runs (3,600 test executions). External AI responses were mocked in automated tests.
 - **Synthetic Zone Audit (`outputs/cpcb_zone_compliance_summary.csv`):** Silence Day averages `62.4 dB(A)` (`69.2%` breach), Silence Night `47.9 dB(A)` (`66.7%` breach), Commercial Night `74.2 dB(A)` (`96.7%` breach, peak `96.0 dB(A)`, mean $S = 52.1$).
 
 ![Normalized Confusion Matrix](../outputs/confusion_matrix.png)
