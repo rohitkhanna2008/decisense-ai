@@ -434,27 +434,6 @@ with st.sidebar:
         key="apilayer_country",
     )
     st.caption("Country profiles use a bundled APILayer snapshot. Country bounds are coarse and do not verify street locations.")
-    geo_host_input = st.text_input(
-        "Public IP for optional IPAPI lookup",
-        value="",
-        help="A lookup sends this IP to APILayer IPAPI. IP locations are approximate.",
-        key="apilayer_host",
-    )
-    api_key = os.environ.get("APILAYER_IPAPI_KEY", "").strip()
-    if not api_key:
-        st.caption("Live IP lookup is unavailable until APILAYER_IPAPI_KEY is configured on the server.")
-    if st.button("Look up IP with APILayer", disabled=not api_key or not geo_host_input.strip()):
-        try:
-            st.session_state["ipapi_result"] = lookup_ipapi_geolocation(geo_host_input, api_key)
-        except ValueError as exc:
-            st.session_state.pop("ipapi_result", None)
-            st.warning(str(exc))
-    result = st.session_state.get("ipapi_result")
-    if result and result["freegeoip"]["ip"] == geo_host_input.strip():
-        st.caption("APILayer IPAPI estimate. This does not establish a recording location.")
-        st.json(result["freegeoip"])
-
-
     st.markdown("---")
     st.markdown("### ⚖️ CPCB Statutory Limits")
     st.markdown("""
@@ -504,10 +483,8 @@ mean_sleep_score = round(float(np.mean(scores_list)), 1) if scores_list else 0
 is_night_mode = "Night" in time_window
 
 
-apilayer_ctx = load_apilayer_geo_context(
-    ip_or_host=geo_host_input,
-    country_code=selected_country,
-)
+api_key = os.environ.get("APILAYER_IPAPI_KEY", "").strip()
+apilayer_ctx = load_apilayer_geo_context(country_code=selected_country)
 corridor_in_country, corridor_bounds_msg = validate_within_country_bounds(
     13.0475, 80.0250, country_code=selected_country
 )
@@ -537,7 +514,7 @@ st.info("Synthetic demonstration: the map and dashboard use 150 generated corrid
 st.caption(
     "APILayer IP lookup: "
     + ("key configured (connection not yet verified). " if api_key else "key not configured. ")
-    + "Open the sidebar and find APILayer Geo Context to test an optional public IP lookup."
+    + "Use the IP lookup below to test the connection."
 )
 
 score_color_cls = (
@@ -574,6 +551,23 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
+
+# =============================================================================
+# Optional IP lookup
+# =============================================================================
+with st.expander("APILayer IP lookup"):
+    st.caption("A lookup sends the entered public IP to APILayer IPAPI. Locations are approximate. 8.8.8.8 is a public DNS address for testing.")
+    geo_host_input = st.text_input("Public IP for optional IPAPI lookup", value="8.8.8.8", key="apilayer_host")
+    if st.button("Look up IP with APILayer", disabled=not api_key or not geo_host_input.strip()):
+        try:
+            st.session_state["ipapi_result"] = lookup_ipapi_geolocation(geo_host_input, api_key)
+        except ValueError as exc:
+            st.session_state.pop("ipapi_result", None)
+            st.warning(str(exc))
+    result = st.session_state.get("ipapi_result")
+    if result and result["freegeoip"]["ip"] == geo_host_input.strip():
+        st.success("APILayer IPAPI lookup succeeded.")
+        st.json(result["freegeoip"])
 
 # =============================================================================
 # TABS
