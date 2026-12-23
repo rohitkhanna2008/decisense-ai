@@ -481,7 +481,7 @@ filtered_df["sleep_score"] = scores_list
 n_records = len(filtered_df)
 avg_leq = round(filtered_df["L_eq_db"].mean(), 1) if n_records > 0 else 0.0
 peak_lmax = round(filtered_df["L_max_db"].max(), 1) if n_records > 0 else 0.0
-mean_sleep_score = int(np.mean(scores_list)) if scores_list else 0
+mean_sleep_score = round(float(np.mean(scores_list)), 1) if scores_list else 0
 is_night_mode = "Night" in time_window
 
 
@@ -504,8 +504,8 @@ st.markdown("""
         <span class="ds-badge ds-badge-outline">FRESHATHON 3.0</span>
     </h1>
     <p>
-        <b>Hyper-Local Acoustic Pollution &amp; Sleep-Disruption Mapper</b><br/>
-        Chennai, India · Poonamallee–Kuthambakkam–Porur Highway Corridor · Rajalakshmi Institute of Technology
+        <b>Short noise bursts can disrupt sleep even when average levels look similar.</b><br/>
+        Chennai NH-48 · Residents can flag hotspots for TNPCB and GCC to investigate.
     </p>
 </div>
 """, unsafe_allow_html=True)
@@ -514,13 +514,15 @@ st.markdown("""
 # =============================================================================
 # KPI Cards (responsive 2×2 mobile / 4-col desktop)
 # =============================================================================
+st.info("Synthetic demonstration: the map and dashboard use 150 generated corridor logs. These are not field measurements.")
+
 score_color_cls = (
     "c-red" if mean_sleep_score >= 65
     else ("c-amber" if mean_sleep_score >= 40 else "c-green")
 )
 score_label = (
-    "Severe Awakenings" if mean_sleep_score >= 65
-    else ("Moderate Disturbance" if mean_sleep_score >= 40 else "Undisturbed Baseline")
+    "High index" if mean_sleep_score >= 65
+    else ("Moderate index" if mean_sleep_score >= 40 else "Low index")
 )
 
 st.markdown(f"""
@@ -533,17 +535,17 @@ st.markdown(f"""
     <div class="kpi-card">
         <div class="kpi-label">Peak L<sub>max</sub></div>
         <div class="kpi-value c-red">{peak_lmax} <span class="kpi-unit">dB(A)</span></div>
-        <div class="kpi-sub">Maximum impulse crest recorded</div>
+        <div class="kpi-sub">Maximum Lmax in filtered synthetic logs</div>
     </div>
     <div class="kpi-card">
-        <div class="kpi-label">Sleep-Disruption Score</div>
+        <div class="kpi-label">Mean Sleep-Disruption Index</div>
         <div class="kpi-value {score_color_cls}">{mean_sleep_score} <span class="kpi-unit">/ 100</span></div>
         <div class="kpi-sub">{score_label}</div>
     </div>
     <div class="kpi-card">
-        <div class="kpi-label">CPCB Breaches</div>
-        <div class="kpi-value c-red">{violations_count} <span class="kpi-unit">pts</span></div>
-        <div class="kpi-sub">Points exceeding statutory limits</div>
+        <div class="kpi-label">Synthetic log exceedances</div>
+        <div class="kpi-value c-red">{violations_count} <span class="kpi-unit">/ {n_records}</span></div>
+        <div class="kpi-sub">Logs with Leq above the zone/time limit</div>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -699,7 +701,7 @@ with tab_map:
 # TAB 2 — Instant Audio Diagnostic
 # =============================================================================
 with tab_diag:
-    st.markdown('<div class="sec-hdr">Live Acoustic Classifier & Spectrogram Diagnostic</div>',
+    st.markdown('<div class="sec-hdr">Audio Classifier & Spectrogram Diagnostic</div>',
                 unsafe_allow_html=True)
     st.caption("Upload a 5-second WAV or select a Chennai corridor benchmark preset.")
 
@@ -719,6 +721,7 @@ with tab_diag:
         key="sample_choice",
     )
 
+    st.caption("Uploaded audio is sent to and processed on the Streamlit server. Avoid sensitive recordings.")
     uploaded_audio = st.file_uploader("Or upload a custom WAV file", type=["wav"], key="uploaded_audio")
 
     audio_bytes = None

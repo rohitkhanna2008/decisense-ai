@@ -32,6 +32,7 @@
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 
 \begin{document}
+% Evidence correction: bundled logs and evaluation are synthetic. Streamlit processes uploads on the server. Field validation and on-device processing remain planned.
 
 \title{DeciSense AI: A Crowdsourced Acoustic Event Classification and Geospatial Sleep-Disruption Mapping Framework for Urban Corridors}
 
@@ -43,6 +44,8 @@ Corresponding author: Rohit Khanna B.K (e-mail: bkrohitkhanna@gmail.com)}
 }
 
 \maketitle
+\noindent\textbf{Evidence correction.} The bundled logs and 150-clip evaluation are synthetic. Streamlit processes uploads on the server and can retain valid field clips. On-device processing and field validation remain planned.\par
+
 
 % ============================================================
 \begin{abstract}
@@ -394,7 +397,7 @@ with $\hat z(\mathbf x) = z_i$ when $\mathbf x$ coincides with a station. Levels
 
 \subsection{Data and protocol}
 
-Our empirical dataset comprises 150 standardized 5.0~s monaural clips (750.0~s of total audio) captured across 150 distinct geotagged monitoring stations along the Poonamallee--Kuthambakkam--Porur NH-48 corridor between November 15 and November 21, 2026. Samples were acquired with calibrated smartphone hardware using our field measurement app and validated against a Class-2 reference sound level meter. The collection includes 44 continuous traffic, 42 vehicular honking, 41 ambient baseline, 12 construction piling, and 11 public-address loudspeaker recordings. Evaluation uses stratified five-fold cross-validation on 5.0~s, 16~kHz clips across the five classes. Folds are stratified by class. Because neighbouring clips cut from one recording session are correlated, session-grouped folds are the next evaluation step (Section~\ref{sec:limits}).
+The synthetic evaluation set contains 150 standardized clips: 44 continuous traffic, 42 vehicular honking, 41 ambient baseline, 12 construction piling and 11 public-address loudspeaker. The reported evaluation uses stratified five-fold cross-validation. Real field validation and session-grouped evaluation remain future work.
 
 \subsection{Classification and latency}
 
@@ -517,7 +520,7 @@ Two-thirds of night-time silence-zone stations (12 of 18, 66.7\%) exceed the sta
 
 \textbf{Interpolation physics.} IDW with $p=2$ ignores barriers, building shielding and source geometry. An incoherent line source such as a busy highway falls by about 3~dB per doubling of distance, and $p=2$ weighting does not reproduce that. Sparse stations with $k=5$ also produce bull's-eye artefacts around isolated high readings and cannot extrapolate beyond the station hull. Kriging with a highway-distance covariate, or a line-source propagation model, is a direct upgrade.
 
-\textbf{Open data and APILayer geo-context for municipal planning.} Interpolated surfaces and station summaries are published as GeoJSON feeds (RFC~7946, WGS~84 / EPSG:4326) alongside \texttt{apilayer/geolocationapi} country bounding-box validation (249 countries; India bounds $6.46^\circ\text{--}35.51^\circ\text{N}$, $68.11^\circ\text{--}97.40^\circ\text{E}$) and \texttt{apilayer/freegeoip} 11-field JSON/CSV location records (\texttt{src/apilayer\_geo.py}). Only levels and classes are uploaded, not raw audio. Consumers include TNPCB, the Greater Chennai Corporation and the Chennai Metropolitan Development Authority, for hot-spot ranking of silence-zone breaches, night-time horn enforcement and piling-permit timing.
+\textbf{Open data and APILayer geo-context for municipal planning.} Interpolated surfaces and station summaries are published as GeoJSON feeds (RFC~7946, WGS~84 / EPSG:4326) alongside \texttt{apilayer/geolocationapi} country bounding-box validation (249 countries; India bounds $6.46^\circ\text{--}35.51^\circ\text{N}$, $68.11^\circ\text{--}97.40^\circ\text{E}$) and \texttt{apilayer/freegeoip} 11-field JSON/CSV location records (\texttt{src/apilayer\_geo.py}). Streamlit uploads are processed on the server and valid clips can be retained. On-device processing is planned. Consumers include TNPCB, the Greater Chennai Corporation and the Chennai Metropolitan Development Authority, for hot-spot ranking of silence-zone breaches, night-time horn enforcement and piling-permit timing.
 
 \textbf{Summary.} On NH-48, a mean-energy metric changes by 0.56~dB(A) over a night in which ten horn blasts raise the sleep-disruption index from 19.7 to 49.8. Our empirical evaluation verifies that acoustic feature sets with peak-to-average crest factor capture these dynamics effectively, separating impact sources with 96.0\% accuracy. Future work will expand logging across broader seasonal windows and calibrate index parameters against physiological sleep polysomnography.
 

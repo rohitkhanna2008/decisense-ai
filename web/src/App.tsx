@@ -39,7 +39,7 @@ export function App() {
               </span>
             </div>
             <p className="text-[11px] text-[#525252]">
-              Night-Time Noise &amp; Sleep-Disruption Monitor · Residents, TNPCB, GCC &amp; CMDA
+              Short noise bursts can disrupt sleep even when average levels look similar.
             </p>
           </div>
 
@@ -67,6 +67,7 @@ export function App() {
       </header>
 
       <SyntheticBanner />
+      <p className="mx-auto max-w-7xl px-3 py-2 text-xs sm:px-6">Residents can flag hotspots for TNPCB and GCC to investigate; planners can prioritize field surveys.</p>
 
       <main id="main-content" className="pb-10">
         {activeScreen === 'map' && <MapScreen />}

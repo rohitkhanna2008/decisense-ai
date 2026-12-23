@@ -123,13 +123,15 @@ export function computeSleepDisruptionIndex(
   const mode = isNight ? 'night' : 'day';
   const statutoryLimit = CPCB_LIMITS[mode][zone] ?? 45.0;
 
-  const eBase = Number((Math.max(0, safeLeq - statutoryLimit) * 2.0).toFixed(1));
+  const baseRaw = Math.max(0, safeLeq - statutoryLimit) * 2.0;
+  const eBase = Number(baseRaw.toFixed(1));
   const crestFactor = Number(Math.max(0, safeLmax - safeLeq).toFixed(1));
-  const pImpulse = Number((Math.max(0, crestFactor - 10.0) * 1.5).toFixed(1));
+  const impulseRaw = Math.max(0, safeLmax - safeLeq - 10.0) * 1.5;
+  const pImpulse = Number(impulseRaw.toFixed(1));
   const wTime = isNight ? 1.3 : 1.0;
 
-  const rawScore = wTime * (eBase + pImpulse);
-  const score = Math.min(100, Math.round(rawScore));
+  const rawScore = wTime * (baseRaw + impulseRaw);
+  const score = Math.min(100, Number(rawScore.toFixed(1)));
   const tier = getRiskTier(score);
   const meta = RISK_TIER_META[tier];
 
@@ -177,8 +179,7 @@ export function haversineDistanceMeters(
 /**
  * Recomputes k-NN IDW street segment scores (k=5, p=2, 10 m distance clamp)
  * matching run_idw_interpolation() in src/geospatial_engine.py.
- * When windowFilter === 'night', returns the canonical repo GeoJSON directly
- * so Night metrics remain byte-identical to data/decisense_scored_streets.geojson.
+ * Night uses the bundled interpolated levels and recalculates index precision.
  */
 export function interpolateCorridorStreets(
   baseGeoJson: ScoredStreetsFeatureCollection,
@@ -186,7 +187,25 @@ export function interpolateCorridorStreets(
   windowFilter: TimeWindowFilter,
 ): ScoredStreetsFeatureCollection {
   if (windowFilter === 'night') {
-    return baseGeoJson;
+    return {
+      ...baseGeoJson,
+      features: baseGeoJson.features.map((feature) => {
+        const p = feature.properties;
+        const result = computeSleepDisruptionIndex(p.L_eq_db, p.L_max_db, p.zone_type, 23);
+        return {
+          ...feature,
+          properties: {
+            ...p,
+            sleep_disruption_score: result.score,
+            risk_category: result.categoryLabel,
+            color_code: result.tierColor,
+            is_violation: result.isViolation,
+            statutory_limit_db: result.statutoryLimit,
+            delta_db: result.deltaDb,
+          },
+        };
+      }),
+    };
   }
 
   const pts =

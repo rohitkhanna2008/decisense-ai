@@ -1,3 +1,5 @@
+> Evidence correction: The bundled 150-clip evaluation and corridor logs are synthetic. Field collection, reference-meter validation and on-device processing remain planned. Streamlit uploads are processed on the server and field clips can be retained. The updated analytical figure uses Leq 62.56 dB for both comparison cases and Lmax 88.0 dB for the horn case.
+
 # DeciSense AI: A Crowdsourced Acoustic Event Classification and Geospatial Sleep-Disruption Mapping Framework for Urban Corridors
 
 **Rohit Khanna B.K$^{1,*}$, Saipalaniappan T$^{1}$, Shree Mathi R S$^{1}$, Rajeshwari V$^{1}$, Savitha Sri C S$^{1}$, and Dr. Sarathy Raja$^{2}$**  
@@ -211,7 +213,7 @@ DeciSense AI pairs a proposed **YAMNet (MobileNetV1) + 1D-CNN/Dense** transfer-l
 
 - **XIV. Applications:** Urban planning, smart cities (RFC 7946 GeoJSON feeds), residential hotspot mapping, hospital & campus 100 m silence-zone auditing, TNPCB night-horn/piling enforcement, and public health awareness.
 - **XV. Limitations & Challenges:** Consumer MEMS calibration variance ($\sim\pm 2\text{ dB}$), GNSS drift (`5–15 m`), wind/rain interference, overlapping-source domain shift (`pa_loudspeaker` vs. traffic), pending real field corpus ($N \ge 300$), IDW shielding simplifications, and continuous recording battery cost.
-- **XVI. Privacy & Ethics:** Edge-only DSP discards raw audio after feature extraction; only anonymized metrics ($L_{\text{eq}}, L_{\max}, S$), class labels, timestamps, and snapped coordinates are logged with informed consent.
+- **XVI. Privacy & Ethics:** Planned on-device DSP would discard raw audio after feature extraction. Current Streamlit uploads are processed on the server and valid field clips can be stored. Metrics ($L_{\text{eq}}, L_{\max}, S$), class labels, timestamps, and snapped coordinates are logged with informed consent.
 - **XVII. UN SDGs:** Directly advances **SDG 11 (Target 11.6)** and **SDG 3 (Targets 3.4 & 3.9)**.
 - **XVIII. Conclusion:** DeciSense AI closes the impulse-masking and spatial-resolution gaps of $L_{\text{eq}}$-only noise monitoring via calibrated 16 kHz DSP, 5-class source attribution, CPCB/WHO Sleep-Disruption indexing, `EPSG:32644` buffering, and APILayer geo-context in a verified Streamlit + Folium platform.
 - **XIX. Future Enhancements:** (1) Multi-seasonal Chennai field corpus; (2) YAMNet/1D-CNN & Conformer benchmarking under session-grouped CV; (3) quantized TFLite mobile edge inference; (4) minimum-$S$ pedestrian routing; (5) highway-aware Kriging interpolation; (6) live municipal RFC 7946 GeoJSON + `freegeoip` API integration.

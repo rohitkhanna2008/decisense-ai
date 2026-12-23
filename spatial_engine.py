@@ -142,7 +142,7 @@ def compute_sleep_disruption_index(l_eq, l_max, zone="residential", is_night=Tru
     w_time = 1.3 if is_night else 1.0
 
     raw_score = w_time * (base_excess + impulse_penalty)
-    final_score = int(min(100, round(raw_score)))
+    final_score = round(min(100.0, raw_score), 1)
     
     is_violation = l_eq > limit
     delta_db = round(l_eq - limit, 1)
