@@ -76,8 +76,12 @@ html, body, .main, .stApp {
                  Arial, sans-serif;
 }
 
-/* ---- Hide default Streamlit deploy / toolbar clutter --------------------- */
-header[data-testid="stHeader"],
+/* Keep the header so Streamlit's sidebar opener remains accessible. */
+header[data-testid="stHeader"] {
+    background: transparent !important;
+}
+
+/* Hide default Streamlit deploy / toolbar clutter. */
 #MainMenu,
 footer,
 [data-testid="stToolbar"],
@@ -530,6 +534,11 @@ st.markdown("""
 # KPI Cards (responsive 2×2 mobile / 4-col desktop)
 # =============================================================================
 st.info("Synthetic demonstration: the map and dashboard use 150 generated corridor logs. These are not field measurements.")
+st.caption(
+    "APILayer IP lookup: "
+    + ("key configured (connection not yet verified). " if api_key else "key not configured. ")
+    + "Open the sidebar and find APILayer Geo Context to test an optional public IP lookup."
+)
 
 score_color_cls = (
     "c-red" if mean_sleep_score >= 65
@@ -570,7 +579,7 @@ st.markdown(f"""
 # TABS
 # =============================================================================
 tab_map, tab_diag, tab_analytics, tab_bench = st.tabs([
-    "🗺️ Live Chennai Map",
+    "🗺️ Synthetic Chennai Map",
     "🎙️ Instant Audio Diagnostic",
     "📊 Source & Temporal Analytics",
     "📈 Model Benchmarks & CPCB Audit",
@@ -578,7 +587,7 @@ tab_map, tab_diag, tab_analytics, tab_bench = st.tabs([
 
 
 # =============================================================================
-# TAB 1 — Live Chennai Map
+# TAB 1 — Synthetic Chennai Map
 # =============================================================================
 with tab_map:
     st.markdown('<div class="sec-hdr">Corridor Acoustic Heatmap & 100 m Silence Buffers</div>',
