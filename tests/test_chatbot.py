@@ -3,6 +3,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import httpx
+from openai import APIConnectionError, APIStatusError
 from streamlit.testing.v1 import AppTest
 
 from src.chatbot import dashboard_context, generate_answer, local_answer
@@ -42,6 +44,23 @@ class ChatbotTests(unittest.TestCase):
             message=SimpleNamespace(content="Partial"), finish_reason="length")]
         with self.assertRaisesRegex(ValueError, "AI response unavailable"):
             generate_answer("Why?", self.context, [], "test-key")
+
+    @patch("openai.OpenAI")
+    def test_provider_errors_are_actionable_and_do_not_leak_secrets(self, client):
+        api = client.return_value.__enter__.return_value
+        request = httpx.Request("POST", "https://api.deepseek.com/chat/completions")
+        for status, hint in ((401, "API key"), (402, "balance"), (429, "rate limit")):
+            with self.subTest(status=status):
+                api.chat.completions.create.side_effect = APIStatusError(
+                    "secret provider message", response=httpx.Response(status, request=request), body=None)
+                with self.assertRaises(ValueError) as caught:
+                    generate_answer("Why?", self.context, [], "test-secret")
+                self.assertIn(str(status), str(caught.exception))
+                self.assertIn(hint, str(caught.exception))
+                self.assertNotIn("secret", str(caught.exception))
+        api.chat.completions.create.side_effect = APIConnectionError(request=request)
+        with self.assertRaisesRegex(ValueError, "Could not connect"):
+            generate_answer("Why?", self.context, [], "test-secret")
 
     def test_local_chat_in_streamlit(self):
         with patch.dict(os.environ, {"DEEPSEEK_API_KEY": ""}):
