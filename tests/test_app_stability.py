@@ -10,6 +10,7 @@ import os
 import sys
 import threading
 import unittest
+from unittest.mock import patch
 import warnings
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import numpy as np
@@ -251,6 +252,14 @@ class TestApilayerAndMonochromeTheme(unittest.TestCase):
 
 class TestStreamlitApps(unittest.TestCase):
     """Headless Streamlit AppTest verification for both UIs."""
+
+    def test_apilayer_status_does_not_reveal_key(self):
+        with patch.dict(os.environ, {"APILAYER_IPAPI_KEY": "test-secret-value"}):
+            at = AppTest.from_file(os.path.join(PROJECT_ROOT, "app.py"), default_timeout=30).run()
+        self.assertEqual(len(at.exception), 0)
+        captions = " ".join(str(c.value) for c in at.caption)
+        self.assertIn("key configured (connection not yet verified)", captions)
+        self.assertNotIn("test-secret-value", captions)
 
     def test_main_dashboard_loads_and_filters_cleanly(self):
         with warnings.catch_warnings(record=True) as caught:
