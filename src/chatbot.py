@@ -53,7 +53,7 @@ def local_answer(question, context):
 
 def generate_answer(question, context, history, api_key):
     """Call DeepSeek's OpenAI-compatible chat endpoint without logging credentials."""
-    from openai import OpenAI, OpenAIError
+    from openai import APIConnectionError, APIStatusError, OpenAI, OpenAIError
 
     messages = [{"role": "system", "content": INSTRUCTIONS + "\nDashboard context: " + json.dumps(context)}]
     messages.extend(
@@ -73,5 +73,16 @@ def generate_answer(question, context, history, api_key):
         if not answer or choice.finish_reason != "stop":
             raise ValueError("No answer returned.")
         return answer
+    except APIStatusError as exc:
+        reason = {
+            400: "The request was rejected. Check the chatbot configuration.",
+            401: "Check your DeepSeek API key in Streamlit Secrets.",
+            402: "Your DeepSeek account has insufficient balance.",
+            422: "The request parameters were rejected. Check the chatbot configuration.",
+            429: "DeepSeek rate limit reached. Try again later.",
+        }.get(exc.status_code, "DeepSeek is unavailable. Try again later.")
+        raise ValueError(f"DeepSeek HTTP {exc.status_code}. {reason}") from None
+    except APIConnectionError:
+        raise ValueError("Could not connect to DeepSeek. Try again later.") from None
     except (OpenAIError, ValueError):
         raise ValueError("AI response unavailable. Check the API configuration or use the local guide.") from None
