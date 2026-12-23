@@ -1,4 +1,4 @@
-"""Dashboard assistant with an offline guide and optional OpenAI responses."""
+"""Dashboard assistant with an offline guide and optional DeepSeek responses."""
 
 import json
 
@@ -52,23 +52,25 @@ def local_answer(question, context):
 
 
 def generate_answer(question, context, history, api_key):
-    """Call the Responses API without storing a response or exposing credentials."""
+    """Call DeepSeek's OpenAI-compatible chat endpoint without logging credentials."""
     from openai import OpenAI, OpenAIError
 
-    messages = [
+    messages = [{"role": "system", "content": INSTRUCTIONS + "\nDashboard context: " + json.dumps(context)}]
+    messages.extend(
         {"role": item["role"], "content": item["content"][:1500]}
         for item in history[-6:]
         if item.get("role") in ("user", "assistant") and isinstance(item.get("content"), str)
-    ]
+    )
     messages.append({"role": "user", "content": question[:500]})
     try:
-        with OpenAI(api_key=api_key, timeout=20.0, max_retries=0) as client:
-            response = client.responses.create(
-                model="gpt-5-mini", instructions=INSTRUCTIONS + "\nDashboard context: " + json.dumps(context),
-                input=messages, store=False, max_output_tokens=1000, reasoning={"effort": "low"},
+        with OpenAI(api_key=api_key, base_url="https://api.deepseek.com", timeout=20.0, max_retries=0) as client:
+            response = client.chat.completions.create(
+                model="deepseek-flash", messages=messages, max_tokens=700,
+                extra_body={"thinking": {"type": "disabled"}, "safety_check": {"level": "high"}},
             )
-        answer = response.output_text.strip()
-        if not answer:
+        choice = response.choices[0] if response.choices else None
+        answer = (choice.message.content or "").strip() if choice else ""
+        if not answer or choice.finish_reason != "stop":
             raise ValueError("No answer returned.")
         return answer
     except (OpenAIError, ValueError):

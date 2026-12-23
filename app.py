@@ -575,13 +575,13 @@ with st.expander("APILayer IP lookup"):
 # =============================================================================
 with st.expander("Ask DeciSense AI"):
     context = dashboard_context(n_records, violations_count, mean_sleep_score, avg_leq, peak_lmax)
-    chat_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    chat_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
     use_ai = False
     if chat_key:
-        st.caption("Optional AI responses send your question, recent chat messages and synthetic dashboard summary to OpenAI. API usage may incur charges. Avoid personal information.")
-        use_ai = st.checkbox("Enable OpenAI responses", key="decisense_use_ai")
+        st.caption("Optional AI responses send your question, recent chat messages and synthetic dashboard summary to DeepSeek. API usage may incur charges. Avoid personal information.")
+        use_ai = st.checkbox("Enable DeepSeek responses", key="decisense_use_ai")
     else:
-        st.caption("Local guide mode. Configure OPENAI_API_KEY on the server to enable optional AI responses.")
+        st.caption("Local guide mode. Configure DEEPSEEK_API_KEY on the server to enable optional AI responses.")
     history = st.session_state.setdefault("decisense_chat", [])
     with st.form("decisense_chat_form", clear_on_submit=True):
         question = st.text_input("Ask about the dashboard", max_chars=500, placeholder="Why are there 117 exceedances?")
@@ -596,7 +596,7 @@ with st.expander("Ask DeciSense AI"):
                 st.session_state["decisense_ai_calls"] = st.session_state.get("decisense_ai_calls", 0) + 1
                 try:
                     answer = generate_answer(question.strip(), context, history, chat_key)
-                    mode = "OpenAI"
+                    mode = "DeepSeek"
                 except ValueError as exc:
                     st.warning(str(exc) + " Using the local guide.")
         if answer is None:

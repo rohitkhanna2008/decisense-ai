@@ -1,5 +1,6 @@
 import os
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
@@ -22,17 +23,28 @@ class ChatbotTests(unittest.TestCase):
         self.assertIn("local guide", local_answer("Unrelated question", self.context))
 
     @patch("openai.OpenAI")
-    def test_ai_request_is_bounded_and_stateless(self, client):
+    def test_deepseek_request_is_bounded_and_uses_correct_endpoint(self, client):
         api = client.return_value.__enter__.return_value
-        api.responses.create.return_value.output_text = "  Answer  "
+        api.chat.completions.create.return_value.choices = [SimpleNamespace(
+            message=SimpleNamespace(content="  Answer  "), finish_reason="stop")]
         self.assertEqual(generate_answer("Why?", self.context, [], "test-key"), "Answer")
-        args = api.responses.create.call_args.kwargs
-        self.assertFalse(args["store"])
-        self.assertEqual(args["input"], [{"role": "user", "content": "Why?"}])
+        self.assertEqual(client.call_args.kwargs["base_url"], "https://api.deepseek.com")
+        args = api.chat.completions.create.call_args.kwargs
+        self.assertEqual(args["model"], "deepseek-flash")
+        self.assertEqual(args["messages"][-1], {"role": "user", "content": "Why?"})
+        self.assertEqual(args["messages"][0]["role"], "system")
         self.assertNotIn("test-key", str(args))
 
+    @patch("openai.OpenAI")
+    def test_incomplete_deepseek_response_is_rejected(self, client):
+        api = client.return_value.__enter__.return_value
+        api.chat.completions.create.return_value.choices = [SimpleNamespace(
+            message=SimpleNamespace(content="Partial"), finish_reason="length")]
+        with self.assertRaisesRegex(ValueError, "AI response unavailable"):
+            generate_answer("Why?", self.context, [], "test-key")
+
     def test_local_chat_in_streamlit(self):
-        with patch.dict(os.environ, {"OPENAI_API_KEY": ""}):
+        with patch.dict(os.environ, {"DEEPSEEK_API_KEY": ""}):
             at = AppTest.from_file(APP_PATH, default_timeout=30).run()
             question = next(t for t in at.text_input if t.label == "Ask about the dashboard")
             question.set_value("Why are there breaches?")
@@ -45,7 +57,7 @@ class ChatbotTests(unittest.TestCase):
 
     @patch("src.chatbot.generate_answer", side_effect=ValueError("AI response unavailable."))
     def test_ai_failure_falls_back_without_exposing_key(self, generate):
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-secret"}):
+        with patch.dict(os.environ, {"DEEPSEEK_API_KEY": "test-secret"}):
             at = AppTest.from_file(APP_PATH, default_timeout=30).run()
             generate.assert_not_called()
             at.checkbox(key="decisense_use_ai").check().run()
